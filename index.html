@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>p5.brush Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0a0b;
+    --bg-panel: #111113;
+    --bg-editor: #18181b;
+    --bg-hover: #1e1e22;
+    --bg-lesson: #141416;
+    --border: #2a2a2e;
+    --border-active: #3a3a40;
+    --text: #e4e4e7;
+    --text-dim: #a1a1aa;
+    --text-muted: #52525b;
+    --text-lesson: #d4d4d8;
+    --accent: #c8a86e;
+    --accent-dim: #a68b4b;
+    --accent-glow: rgba(200, 168, 110, 0.15);
+    --green: #4ade80;
+    --green-dim: rgba(74, 222, 128, 0.12);
+    --red: #f87171;
+    --orange: #fb923c;
+    --radius: 8px;
+    --radius-sm: 5px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg-deep); color: var(--text); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 52px; min-height: 52px; background: var(--bg-panel); border-bottom: 1px solid var(--border); z-index: 10; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.3px; }
+  .logo-mark { width: 26px; height: 26px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--bg-deep); font-family: 'JetBrains Mono', monospace; }
+  .logo span { color: var(--text-dim); font-weight: 400; }
+  .header-nav { display: flex; align-items: center; gap: 8px; }
+  .progress-bar-wrap { width: 160px; height: 6px; background: var(--bg-editor); border-radius: 3px; overflow: hidden; margin: 0 12px; }
+  .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }
+  .progress-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); min-width: 40px; }
+
+  .btn { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; padding: 7px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-editor); color: var(--text); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .btn:hover { background: var(--bg-hover); border-color: var(--border-active); }
+  .btn:disabled { opacity: 0.35; pointer-events: none; }
+  .btn-run { background: var(--accent); color: var(--bg-deep); border-color: var(--accent); font-weight: 600; }
+  .btn-run:hover { background: var(--accent-dim); border-color: var(--accent-dim); }
+  .btn-stop { background: rgba(248, 113, 113, 0.12); color: var(--red); border-color: rgba(248, 113, 113, 0.25); font-weight: 600; }
+  .btn-stop:hover { background: rgba(248, 113, 113, 0.2); }
+  .btn-next { background: var(--green-dim); color: var(--green); border-color: rgba(74, 222, 128, 0.25); font-weight: 600; }
+  .btn-next:hover { background: rgba(74, 222, 128, 0.2); }
+  .btn kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; background: rgba(255,255,255,0.1); padding: 2px 5px; border-radius: 3px; color: inherit; opacity: 0.7; }
+  .btn-run kbd { background: rgba(0,0,0,0.15); }
+
+  .workspace { flex: 1; display: flex; min-height: 0; }
+
+  /* LESSON (left) */
+  .lesson-panel { width: 360px; min-width: 280px; display: flex; flex-direction: column; background: var(--bg-lesson); border-right: 1px solid var(--border); overflow: hidden; }
+  .lesson-header { padding: 16px 20px 12px; border-bottom: 1px solid var(--border); }
+  .lesson-module { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 6px; }
+  .lesson-title { font-family: 'Source Serif 4', Georgia, serif; font-size: 22px; font-weight: 700; line-height: 1.25; color: var(--text); }
+  .lesson-body { flex: 1; overflow-y: auto; padding: 20px; }
+  .lesson-body p { font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.7; color: var(--text-lesson); margin-bottom: 14px; }
+  .lesson-body code { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--bg-editor); padding: 2px 6px; border-radius: 3px; color: var(--accent); border: 1px solid var(--border); }
+  .lesson-body pre { background: var(--bg-editor); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 14px; overflow-x: auto; }
+  .lesson-body pre code { background: none; border: none; padding: 0; color: var(--text-dim); font-size: 12.5px; line-height: 1.6; }
+  .task-box { background: var(--accent-glow); border: 1px solid rgba(200, 168, 110, 0.2); border-radius: var(--radius); padding: 14px 16px; margin: 16px 0; }
+  .task-box-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent); margin-bottom: 8px; }
+  .task-box p { font-family: 'DM Sans', sans-serif !important; font-size: 13.5px !important; line-height: 1.6 !important; color: var(--text) !important; margin-bottom: 4px !important; }
+  .task-box p:last-child { margin-bottom: 0 !important; }
+  .hint-toggle { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); cursor: pointer; padding: 6px 0; margin-top: 8px; transition: color 0.15s; }
+  .hint-toggle:hover { color: var(--text-dim); }
+  .hint-content { display: none; background: var(--bg-editor); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); line-height: 1.6; white-space: pre-wrap; }
+  .hint-content.open { display: block; }
+  .lesson-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-top: 1px solid var(--border); gap: 8px; }
+  .step-dots { display: flex; gap: 5px; align-items: center; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+  .step-dot.completed { background: var(--green); }
+  .step-dot.active { background: var(--accent); transform: scale(1.3); }
+
+  /* EDITOR (middle) */
+  .editor-panel { flex: 1; display: flex; flex-direction: column; background: var(--bg-panel); min-width: 300px; border-right: 1px solid var(--border); }
+  .editor-toolbar { display: flex; align-items: center; padding: 0 12px; height: 40px; min-height: 40px; border-bottom: 1px solid var(--border); gap: 8px; }
+  .editor-toolbar .tab { font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: var(--radius-sm); color: var(--accent); background: var(--accent-glow); font-family: 'JetBrains Mono', monospace; }
+  .editor-toolbar .spacer { flex: 1; }
+  .editor-wrap { flex: 1; position: relative; overflow: hidden; }
+  .line-numbers { position: absolute; left: 0; top: 0; bottom: 0; width: 42px; background: var(--bg-panel); border-right: 1px solid var(--border); padding: 14px 0; overflow: hidden; z-index: 2; user-select: none; pointer-events: none; }
+  .line-numbers div { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 20px; text-align: right; padding-right: 10px; color: var(--text-muted); }
+  #codeEditor { width: 100%; height: 100%; background: var(--bg-editor); color: var(--text); border: none; outline: none; resize: none; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 20px; padding: 14px 14px 14px 54px; tab-size: 2; white-space: pre; overflow-wrap: normal; overflow-x: auto; }
+  #codeEditor::selection { background: rgba(200, 168, 110, 0.25); }
+  .console-panel { height: 0; min-height: 0; background: var(--bg-deep); border-top: 1px solid var(--border); transition: height 0.2s ease; overflow: hidden; display: flex; flex-direction: column; }
+  .console-panel.open { height: 100px; min-height: 80px; }
+  .console-header { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; height: 28px; min-height: 28px; border-bottom: 1px solid var(--border); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); cursor: pointer; }
+  .console-badge { background: var(--red); color: white; font-size: 9px; padding: 1px 6px; border-radius: 10px; margin-left: 6px; display: none; }
+  .console-body { flex: 1; overflow-y: auto; padding: 6px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 16px; }
+  .console-body .log { color: var(--text-dim); }
+  .console-body .error { color: var(--red); }
+  .console-body .warn { color: var(--orange); }
+
+  /* PREVIEW (right) */
+  .preview-panel { width: 440px; min-width: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-deep); position: relative; overflow: hidden; }
+  .preview-panel::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 40% 40%, rgba(200,168,110,0.03) 0%, transparent 50%), radial-gradient(circle at 70% 70%, rgba(96,165,250,0.02) 0%, transparent 50%); pointer-events: none; }
+  .canvas-frame { border-radius: var(--radius); overflow: hidden; box-shadow: 0 0 0 1px var(--border), 0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.2); z-index: 1; }
+  #previewFrame { display: block; border: none; border-radius: var(--radius); background: #fffceb; }
+  .empty-preview { color: var(--text-muted); font-size: 13px; z-index: 0; pointer-events: none; }
+
+  .resize-handle { width: 5px; cursor: col-resize; background: transparent; transition: background 0.15s; z-index: 5; flex-shrink: 0; }
+  .resize-handle:hover, .resize-handle.active { background: var(--accent); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-active); }
+
+  /* HAMBURGER MENU */
+  .hamburger { width: 36px; height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-editor); margin-right: 10px; transition: all 0.15s; flex-shrink: 0; }
+  .hamburger:hover { background: var(--bg-hover); border-color: var(--border-active); }
+  .hamburger span { display: block; width: 16px; height: 1.5px; background: var(--text-dim); border-radius: 1px; transition: all 0.2s; }
+  .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(2.3px, 2.3px); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(2.3px, -2.3px); }
+
+  .nav-overlay { display: none; position: fixed; inset: 0; top: 52px; background: rgba(0,0,0,0.5); z-index: 90; }
+  .nav-overlay.open { display: block; }
+
+  .nav-drawer { position: fixed; top: 52px; left: 0; bottom: 0; width: 320px; background: var(--bg-panel); border-right: 1px solid var(--border); z-index: 100; transform: translateX(-100%); transition: transform 0.25s ease; overflow-y: auto; }
+  .nav-drawer.open { transform: translateX(0); }
+
+  .nav-module { padding: 14px 20px 6px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); }
+  .nav-module:not(:first-child) { border-top: 1px solid var(--border); margin-top: 4px; }
+
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; cursor: pointer; transition: background 0.1s; font-size: 13.5px; color: var(--text-dim); }
+  .nav-item:hover { background: var(--bg-hover); color: var(--text); }
+  .nav-item.active { color: var(--accent); background: var(--accent-glow); }
+  .nav-item.completed { color: var(--text-dim); }
+
+  .nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+  .nav-item.active .nav-dot { background: var(--accent); }
+  .nav-item.completed .nav-dot { background: var(--green); }
+
+  /* NAV ACCORDION */
+  .nav-module-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px 8px; cursor: pointer; transition: background 0.1s; }
+  .nav-module-header:not(:first-child) { border-top: 1px solid var(--border); }
+  .nav-module-header:hover { background: var(--bg-hover); }
+  .nav-module-name { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); }
+  .nav-module-meta { display: flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); white-space: nowrap; }
+  .nav-module-arrow { transition: transform 0.2s; font-size: 9px; }
+  .nav-module-header.open .nav-module-arrow { transform: rotate(90deg); }
+  .nav-module-lessons { display: none; }
+  .nav-module-lessons.open { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center">
+    <div class="hamburger" id="hamburger" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="logo">
+      <div class="logo-mark">b</div>
+      p5.brush <span>academy</span>
+    </div>
+  </div>
+  <div class="header-nav">
+    <div class="progress-label" id="progressLabel">1 / 6</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width: 16.6%"></div>
+    </div>
+    <button class="btn btn-stop" id="stopBtn" onclick="stopSketch()" style="display:none">■ Stop</button>
+    <button class="btn btn-run" id="runBtn" onclick="runSketch()">▶ Run <kbd>⌘↵</kbd></button>
+  </div>
+</header>
+
+<div class="nav-overlay" id="navOverlay" onclick="toggleNav()"></div>
+<div class="nav-drawer" id="navDrawer"></div>
+
+<div class="workspace">
+  <div class="lesson-panel" id="lessonPanel">
+    <div class="lesson-header">
+      <div class="lesson-module" id="lessonModule"></div>
+      <div class="lesson-title" id="lessonTitle"></div>
+    </div>
+    <div class="lesson-body" id="lessonBody"></div>
+    <div class="lesson-nav">
+      <button class="btn" id="prevBtn" onclick="prevLesson()" disabled>← Prev</button>
+      <div class="step-dots" id="stepDots"></div>
+      <button class="btn btn-next" id="nextBtn" onclick="nextLesson()">Next →</button>
+    </div>
+  </div>
+
+  <div class="resize-handle" id="resizeHandle"></div>
+
+  <div class="editor-panel" id="editorPanel">
+    <div class="editor-toolbar">
+      <div class="tab">sketch.js</div>
+      <div class="spacer"></div>
+      <button class="btn" onclick="resetCode()" style="font-size:11px">↺ Reset</button>
+    </div>
+    <div class="editor-wrap">
+      <div class="line-numbers" id="lineNumbers"></div>
+      <textarea id="codeEditor" spellcheck="false"></textarea>
+    </div>
+    <div class="console-panel" id="consolePanel">
+      <div class="console-header" onclick="toggleConsole()">
+        Console <span class="console-badge" id="consoleBadge">0</span>
+        <span style="font-size:10px">✕</span>
+      </div>
+      <div class="console-body" id="consoleBody"></div>
+    </div>
+  </div>
+
+  <div class="preview-panel" id="previewPanel">
+    <div class="empty-preview" id="emptyPreview">Hit ▶ Run to see your sketch</div>
+    <div class="canvas-frame" id="canvasFrame" style="display:none">
+      <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+const CURRICULUM = [
+{
+  module: "Module 1 · Canvas & Coordinates",
+  title: "Your First Canvas",
+  body: `<p>Every p5.js sketch starts with two functions: <code>setup()</code> and <code>draw()</code>.</p><p><code>setup()</code> runs once at the start. This is where you create your canvas — the rectangle you draw on. <code>draw()</code> runs over and over in a loop (we'll use <code>noLoop()</code> for now to run it just once).</p><p>The function <code>createCanvas(width, height)</code> makes a canvas of a given size in pixels. The function <code>background(color)</code> fills the canvas with a color.</p><pre><code>function setup() {\n  createCanvas(400, 300)\n}\n\nfunction draw() {\n  background("lightblue")\n}</code></pre><div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a 400×400 canvas and give it any background color you like. Try color names like <code>"coral"</code>, <code>"gold"</code>, or hex codes like <code>"#1a1a2e"</code>.</p></div><div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div><div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background("coral")\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  // set a background color here\n\n}",
+  canvasWidth: 400, canvasHeight: 400, useBrush: false
+},
+{
+  module: "Module 1 · Canvas & Coordinates",
+  title: "The Coordinate System",
+  body: `<p>In p5.js, the canvas is a grid of pixels. The top-left corner is position <code>(0, 0)</code>.</p><p><strong>x</strong> increases as you go right. <strong>y</strong> increases as you go <em>down</em> (this is different from math class!).</p><p>So on a 400×400 canvas:</p><pre><code>Top-left:     (0, 0)\nTop-right:    (400, 0)\nBottom-left:  (0, 400)\nBottom-right: (400, 400)\nCenter:       (200, 200)</code></pre><p>The function <code>point(x, y)</code> draws a single pixel. Let's use <code>strokeWeight(8)</code> to make points visible, and <code>stroke(color)</code> to set their color.</p><div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw points in all four corners and one in the center. Use <code>strokeWeight(8)</code> so you can see them.</p></div><div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div><div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background("#fffceb")\n  strokeWeight(8)\n  point(0, 0)\n  point(400, 0)\n  point(0, 400)\n  point(400, 400)\n  point(200, 200)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(\"#fffceb\")\n  strokeWeight(8)\n\n  // draw points at corners and center\n\n}",
+  canvasWidth: 400, canvasHeight: 400, useBrush: false
+},
+{
+  module: "Module 1 · Canvas & Coordinates",
+  title: "Drawing Rectangles",
+  body: `<p>The <code>rect(x, y, width, height)</code> function draws a rectangle. By default, <code>x</code> and <code>y</code> are the top-left corner.</p><pre><code>rect(50, 50, 100, 80)\n// starts at (50,50), 100px wide, 80px tall</code></pre><p>Use <code>fill(color)</code> to set the inside color and <code>stroke(color)</code> for the outline. Use <code>noStroke()</code> to remove the outline entirely.</p><pre><code>fill("tomato")\nnoStroke()\nrect(50, 50, 100, 100)</code></pre><div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw at least 3 rectangles of different sizes and colors. Try overlapping them — notice how later shapes draw on top of earlier ones.</p></div><div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div><div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background("#fffceb")\n  noStroke()\n\n  fill("#2c4a7c")\n  rect(40, 60, 180, 120)\n\n  fill("#8b2e3b")\n  rect(150, 140, 140, 160)\n\n  fill("#1a5c4c")\n  rect(80, 250, 260, 90)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(\"#fffceb\")\n  noStroke()\n\n  // draw 3+ rectangles with different colors\n\n}",
+  canvasWidth: 400, canvasHeight: 400, useBrush: false
+},
+{
+  module: "Module 1 · Canvas & Coordinates",
+  title: "Circles & Ellipses",
+  body: `<p>The <code>circle(x, y, diameter)</code> function draws a circle. Unlike <code>rect()</code>, the <code>x</code> and <code>y</code> are the <strong>center</strong> of the circle, not the corner.</p><pre><code>circle(200, 200, 100)\n// center at (200,200), 100px diameter</code></pre><p>For oval shapes, use <code>ellipse(x, y, width, height)</code> — same center positioning, but width and height can differ.</p><p>You can also use transparency! Add an alpha value (0–255) as a 4th argument to <code>fill()</code>:</p><pre><code>fill(255, 0, 0, 100)    // red, semi-transparent\nfill("#2c4a7c80")        // hex with alpha</code></pre><div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw several overlapping circles with semi-transparent fills so you can see them blend together.</p></div><div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div><div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background("#fffceb")\n  noStroke()\n\n  fill(26, 92, 76, 100)\n  circle(150, 180, 160)\n\n  fill(139, 46, 59, 100)\n  circle(250, 180, 140)\n\n  fill(44, 74, 124, 100)\n  circle(200, 270, 180)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(\"#fffceb\")\n  noStroke()\n\n  // draw overlapping semi-transparent circles\n\n}",
+  canvasWidth: 400, canvasHeight: 400, useBrush: false
+},
+{
+  module: "Module 1 · Canvas & Coordinates",
+  title: "Lines & Strokes",
+  body: `<p>The <code>line(x1, y1, x2, y2)</code> function draws a line between two points.</p><pre><code>line(50, 50, 350, 350)\n// from (50,50) to (350,350)</code></pre><p>Control how lines look with:</p><pre><code>stroke("red")       // line color\nstrokeWeight(3)     // line thickness</code></pre><p>You can also draw triangles with <code>triangle(x1,y1, x2,y2, x3,y3)</code> — three points that connect into a filled shape.</p><div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw a small scene using only lines and triangles — maybe a house, a star pattern, or an abstract composition. Use different stroke weights and colors.</p></div><div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div><div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background("#fffceb")\n\n  stroke("#333")\n  strokeWeight(3)\n  line(50, 300, 350, 300)\n  line(100, 300, 100, 180)\n  line(250, 300, 250, 180)\n  line(100, 180, 250, 180)\n\n  stroke("#8b2e3b")\n  strokeWeight(4)\n  triangle(80, 180, 175, 100, 270, 180)\n\n  stroke("#2c4a7c")\n  strokeWeight(1)\n  for (let i = 0; i < 8; i++) {\n    line(300, 50 + i * 15, 380, 50 + i * 15)\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(\"#fffceb\")\n\n  // draw lines and triangles\n\n}",
+  canvasWidth: 400, canvasHeight: 400, useBrush: false
+},
+{
+  module: "Module 1 · Canvas & Coordinates",
+  title: "Putting It Together",
+  body: `<p>You now have all the building blocks: <code>rect()</code>, <code>circle()</code>, <code>ellipse()</code>, <code>line()</code>, <code>triangle()</code>, <code>point()</code>.</p><p>And you can style them with <code>fill()</code>, <code>noFill()</code>, <code>stroke()</code>, <code>noStroke()</code>, and <code>strokeWeight()</code>.</p><p>Remember: <strong>order matters</strong>. Each shape draws on top of everything before it, like layering paper cutouts.</p><p>Also remember: <code>fill()</code> and <code>stroke()</code> are <em>sticky</em> — once you set a color, it applies to everything after until you change it.</p><div class="task-box"><div class="task-box-label">✦ Challenge</div><p>Create a composition using at least 4 different shape types. Think about layering, color, and how shapes relate to each other. Make something you think looks good!</p></div><div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div><div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background("#1a1a2e")\n\n  noStroke()\n  fill(200, 168, 110, 60)\n  circle(200, 200, 300)\n\n  fill("#2c4a7c")\n  rect(50, 160, 120, 80)\n  fill("#8b2e3b")\n  rect(240, 120, 100, 140)\n\n  fill("#1a5c4c")\n  triangle(160, 300, 260, 300, 210, 220)\n\n  stroke("#c8a86e")\n  strokeWeight(2)\n  line(30, 100, 370, 100)\n  line(30, 340, 370, 340)\n\n  strokeWeight(6)\n  stroke("#f0e6d2")\n  point(100, 100)\n  point(300, 100)\n  point(100, 340)\n  point(300, 340)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(\"#1a1a2e\")\n\n  // create a composition using:\n  // rect, circle, ellipse, line,\n  // triangle, and point\n\n}",
+  canvasWidth: 400, canvasHeight: 400, useBrush: false
+},
+{
+  module: "Module 2 · Color & Style",
+  title: "RGB Color",
+  body: `<p>Every color on screen is made from three channels: <strong>Red</strong>, <strong>Green</strong>, and <strong>Blue</strong>. Each ranges from <code>0</code> (none) to <code>255</code> (full blast).</p>
+<pre><code>fill(255, 0, 0)   // pure red
+fill(0, 255, 0)   // pure green
+fill(0, 0, 255)   // pure blue
+fill(255, 255, 0) // red + green = yellow</code></pre>
+<p>You can also create a color and store it in a variable:</p>
+<pre><code>let c = color(100, 150, 255)
+fill(c)</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw three overlapping circles — one red, one green, one blue — so you can see how they look against each other. Use <code>fill(r, g, b)</code> before each circle.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  fill(255, 0, 0)\n  circle(160, 200, 150)\n\n  fill(0, 255, 0)\n  circle(200, 260, 150)\n\n  fill(0, 0, 255)\n  circle(240, 200, 150)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  // Draw a red circle\n\n  // Draw a green circle\n\n  // Draw a blue circle\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 2 · Color & Style",
+  title: "Hex Colors & Named Colors",
+  body: `<p>Besides <code>fill(r, g, b)</code>, you can pass colors as hex strings — the same format used in CSS and design tools:</p>
+<pre><code>fill("#ff6b35")  // orange
+fill("#2d3436")  // dark gray
+fill("#00b894")  // mint green</code></pre>
+<p>Hex codes start with <code>#</code> followed by 6 characters (pairs for R, G, B). Each pair is a number from <code>00</code> to <code>ff</code> in hexadecimal.</p>
+<p>p5 also accepts CSS color name strings:</p>
+<pre><code>fill("coral")
+fill("steelblue")
+fill("tomato")</code></pre>
+<p>Hex is the most common in generative art because it's compact and easy to copy from any color picker.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a row of four squares, each filled with a different hex color of your choosing. Use <code>fill("#xxxxxx")</code> before each <code>rect()</code>.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(255)\n  noStroke()\n\n  fill("#e17055")\n  rect(20, 160, 80, 80)\n\n  fill("#00cec9")\n  rect(115, 160, 80, 80)\n\n  fill("#6c5ce7")\n  rect(210, 160, 80, 80)\n\n  fill("#fdcb6e")\n  rect(305, 160, 80, 80)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(255)\n  noStroke()\n\n  // Draw four squares with hex colors\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 2 · Color & Style",
+  title: "Alpha & Transparency",
+  body: `<p>Add a 4th argument to <code>fill()</code> to control transparency (alpha). It ranges from <code>0</code> (invisible) to <code>255</code> (fully opaque):</p>
+<pre><code>fill(255, 0, 0, 100)  // semi-transparent red</code></pre>
+<p>With hex colors, you can append two extra characters for alpha:</p>
+<pre><code>fill("#ff000064")  // 64 in hex ≈ 100 in decimal</code></pre>
+<p>Transparency is how you layer colors and build visual depth. When transparent shapes overlap, their colors blend.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw several overlapping circles with transparency so the colors blend where they overlap. Use alpha values around <code>80</code>–<code>150</code> for visible blending.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(20)\n  noStroke()\n\n  fill(255, 50, 50, 120)\n  circle(160, 180, 180)\n\n  fill(50, 50, 255, 120)\n  circle(240, 180, 180)\n\n  fill(50, 255, 50, 120)\n  circle(200, 250, 180)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(20)\n  noStroke()\n\n  // Draw overlapping transparent circles\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 2 · Color & Style",
+  title: "Stroke Styling",
+  body: `<p>You already know <code>stroke()</code> and <code>strokeWeight()</code>. Let's go deeper.</p>
+<p><code>strokeCap()</code> controls how line endpoints look:</p>
+<pre><code>strokeCap(ROUND)    // rounded ends (default)
+strokeCap(SQUARE)   // flat ends, extends past endpoint
+strokeCap(PROJECT)  // flat ends at exact endpoint</code></pre>
+<p><code>strokeJoin()</code> controls how corners of shapes look:</p>
+<pre><code>strokeJoin(ROUND)  // rounded corners
+strokeJoin(MITER)  // sharp corners (default)
+strokeJoin(BEVEL)  // flat-cut corners</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw three thick horizontal lines (weight 12+), each with a different <code>strokeCap</code> style. Then draw three triangles below them, each with a different <code>strokeJoin</code> style and thick strokes.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  strokeWeight(14)\n\n  // Line caps\n  stroke("#e17055")\n  strokeCap(ROUND)\n  line(60, 60, 340, 60)\n\n  stroke("#00b894")\n  strokeCap(SQUARE)\n  line(60, 110, 340, 110)\n\n  stroke("#6c5ce7")\n  strokeCap(PROJECT)\n  line(60, 160, 340, 160)\n\n  // Stroke joins\n  noFill()\n  strokeWeight(10)\n\n  stroke("#e17055")\n  strokeJoin(ROUND)\n  triangle(80, 350, 140, 240, 200, 350)\n\n  stroke("#00b894")\n  strokeJoin(MITER)\n  triangle(160, 350, 220, 240, 280, 350)\n\n  stroke("#6c5ce7")\n  strokeJoin(BEVEL)\n  triangle(240, 350, 300, 240, 360, 350)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  strokeWeight(14)\n\n  // Draw 3 lines with different strokeCap\n\n\n  // Draw 3 triangles with different strokeJoin\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 2 · Color & Style",
+  title: "Color Modes",
+  body: `<p>By default, p5 uses <strong>RGB</strong> color. But <code>colorMode(HSB)</code> switches to <strong>Hue / Saturation / Brightness</strong> — which is much more intuitive for generative art.</p>
+<pre><code>colorMode(HSB, 360, 100, 100)
+// hue: 0–360 (color wheel)
+// saturation: 0–100 (gray → vivid)
+// brightness: 0–100 (black → bright)</code></pre>
+<p>HSB lets you think in terms of "color angle" on a wheel: <code>0</code> = red, <code>120</code> = green, <code>240</code> = blue, <code>60</code> = yellow. To get variations of a color, just shift the hue slightly.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Switch to <code>colorMode(HSB, 360, 100, 100)</code> and draw a row of 12 circles, each with a hue stepping by 30 degrees (0, 30, 60, …, 330) so you see the full color wheel. Keep saturation and brightness at 80 and 90.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n  colorMode(HSB, 360, 100, 100)\n}\n\nfunction draw() {\n  background(0, 0, 95)\n  noStroke()\n\n  for (let i = 0; i < 12; i++) {\n    fill(i * 30, 80, 90)\n    circle(50 + i * 28, 200, 26)\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n  colorMode(HSB, 360, 100, 100)\n}\n\nfunction draw() {\n  background(0, 0, 95)\n  noStroke()\n\n  // Draw 12 circles stepping through hue\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 2 · Color & Style",
+  title: "Building a Palette",
+  body: `<p>In generative art, you usually pick a <strong>palette</strong> — a small set of colors that look good together — and draw everything from it.</p>
+<p>Store your palette in an array:</p>
+<pre><code>let palette = ["#e17055", "#00cec9", "#6c5ce7", "#fdcb6e", "#2d3436"]</code></pre>
+<p>Then pick colors from it by index or at random:</p>
+<pre><code>fill(palette[0])          // first color
+fill(palette[i % palette.length])  // cycle through
+fill(random(palette))     // random pick</code></pre>
+<p>Curating a good palette is one of the most impactful design decisions in generative art.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a palette array with at least 5 colors. Draw a grid of rectangles (4×4 or similar) where each rectangle's fill is picked from the palette using the <code>%</code> operator or <code>random(palette)</code>.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(30)\n  noStroke()\n\n  let palette = ["#e17055", "#00cec9", "#6c5ce7", "#fdcb6e", "#55efc4"]\n\n  let cols = 4\n  let rows = 4\n  let pad = 30\n  let gap = 10\n  let w = (width - pad * 2 - gap * (cols - 1)) / cols\n  let h = (height - pad * 2 - gap * (rows - 1)) / rows\n\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      let idx = (r * cols + c) % palette.length\n      fill(palette[idx])\n      rect(pad + c * (w + gap), pad + r * (h + gap), w, h, 6)\n    }\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(30)\n  noStroke()\n\n  let palette = [\"#e17055\", \"#00cec9\", \"#6c5ce7\", \"#fdcb6e\", \"#55efc4\"]\n\n  // Draw a grid of rectangles colored from the palette\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+// ┌─────────────────────────────────────────────────────────┐
+// │  MODULE 3 · Variables & Animation                       │
+// └─────────────────────────────────────────────────────────┘
+
+{
+  module: "Module 3 · Variables & Animation",
+  title: "Variables",
+  body: `<p>A <strong>variable</strong> stores a value so you can reuse and change it. Use <code>let</code> to declare one:</p>
+<pre><code>let x = 100
+let size = 60</code></pre>
+<p>Now if you use <code>x</code> and <code>size</code> in your drawing, changing them in one place updates everything:</p>
+<pre><code>circle(x, 200, size)</code></pre>
+<p>Variables make your code flexible. Instead of hardcoding every number, use meaningful names.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create variables for <code>x</code>, <code>y</code>, and <code>size</code>. Draw a circle at <code>(x, y)</code> with diameter <code>size</code>, and a rectangle at <code>(x - size/2, y + size)</code>. If you change the variables, both shapes should move together.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n\n  let x = 200\n  let y = 140\n  let size = 80\n\n  // Head\n  fill("#fdcb6e")\n  stroke("#2d3436")\n  strokeWeight(2)\n  circle(x, y, size)\n\n  // Body\n  fill("#6c5ce7")\n  rect(x - size / 2, y + size / 2, size, size * 1.2, 8)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n\n  // Create variables for x, y, size\n\n  // Draw a circle and rectangle using the variables\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 3 · Variables & Animation",
+  title: "Built-in Variables",
+  body: `<p>p5 provides useful built-in variables you can use anywhere:</p>
+<pre><code>width      // canvas width
+height     // canvas height
+mouseX     // current mouse X position
+mouseY     // current mouse Y position
+frameCount // how many frames have been drawn</code></pre>
+<p><code>width</code> and <code>height</code> are great for making code that adapts to any canvas size. For example, to center a shape:</p>
+<pre><code>circle(width / 2, height / 2, 100)</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw a circle that always sits at the center of the canvas using <code>width/2</code> and <code>height/2</code>. Then draw a smaller circle at <code>(mouseX, mouseY)</code> that follows your cursor.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  // Center circle\n  fill("#dfe6e9")\n  circle(width / 2, height / 2, 120)\n\n  // Mouse-following circle\n  fill("#e17055")\n  circle(mouseX, mouseY, 30)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  // Draw a centered circle\n\n  // Draw a circle at mouseX, mouseY\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 3 · Variables & Animation",
+  title: "The Draw Loop",
+  body: `<p>The <code>draw()</code> function runs about <strong>60 times per second</strong> by default. Each run is called a "frame." If you call <code>noLoop()</code>, it only runs once.</p>
+<p>Most of Module 1 used <code>noLoop()</code> for static images. Now let's remove it and see things move.</p>
+<p>When <code>draw()</code> loops, <code>background()</code> at the top clears the previous frame — like a flipbook. Without it, all frames pile up.</p>
+<pre><code>function draw() {\n  background(240)  // clears each frame\n  circle(frameCount, 200, 40) // moves right\n}</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Remove <code>noLoop()</code> and use <code>frameCount</code> to make a circle drift across the canvas from left to right. Make sure <code>background()</code> is called each frame so it doesn't leave a trail.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n  fill("#6c5ce7")\n  circle(frameCount % width, 200, 50)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  // Use frameCount to animate a circle\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 3 · Variables & Animation",
+  title: "Simple Animation",
+  body: `<p>To animate, declare a variable <strong>outside</strong> <code>draw()</code> and change it each frame:</p>
+<pre><code>let x = 0\n\nfunction draw() {\n  background(240)\n  x = x + 2  // move 2 pixels per frame\n  circle(x, 200, 40)\n}</code></pre>
+<p>The speed is how much you add each frame. Add a small number for slow movement, a large number for fast.</p>
+<p>To bounce, reverse direction when hitting an edge:</p>
+<pre><code>if (x > width || x < 0) speed = -speed</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a circle that bounces back and forth horizontally across the canvas. Use a variable for position and a variable for speed. Reverse the speed when it hits either edge.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">let x = 50\nlet speed = 3\n\nfunction setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n  fill("#e17055")\n\n  x = x + speed\n  if (x > width - 25 || x < 25) {\n    speed = -speed\n  }\n\n  circle(x, 200, 50)\n}</div>`,
+  starterCode: "let x = 50\nlet speed = 3\n\nfunction setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  // Update x, check for edge bounce, draw circle\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 3 · Variables & Animation",
+  title: "Mouse Interaction",
+  body: `<p>Besides <code>mouseX</code> and <code>mouseY</code>, p5 provides ways to detect clicks:</p>
+<pre><code>// Check if mouse is currently held down
+if (mouseIsPressed) {
+  fill("red")
+}
+
+// Called once per click
+function mousePressed() {
+  // do something on click
+}</code></pre>
+<p>You can use <code>dist()</code> to check if the mouse is near a shape:</p>
+<pre><code>let d = dist(mouseX, mouseY, 200, 200)
+if (d < 50) {
+  // mouse is within 50px of (200,200)
+}</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Make a simple paint program: when the mouse is pressed, draw a small colored circle at the mouse position. Don't call <code>background()</code> inside <code>draw()</code> so the dots accumulate. Put <code>background()</code> in <code>setup()</code> instead.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n  background(30)\n}\n\nfunction draw() {\n  if (mouseIsPressed) {\n    noStroke()\n    fill(255, 100, 80, 180)\n    circle(mouseX, mouseY, 20)\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n  background(30)\n}\n\nfunction draw() {\n  // Draw circles at mouse position when pressed\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 3 · Variables & Animation",
+  title: "Mapping Values",
+  body: `<p>The <code>map()</code> function converts a value from one range to another:</p>
+<pre><code>map(value, fromLow, fromHigh, toLow, toHigh)</code></pre>
+<p>For example, to make circle size follow the mouse X position:</p>
+<pre><code>let size = map(mouseX, 0, width, 10, 200)
+circle(200, 200, size)</code></pre>
+<p>When <code>mouseX</code> is <code>0</code>, size is <code>10</code>. When <code>mouseX</code> is <code>width</code>, size is <code>200</code>. Everything in between scales proportionally.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw a circle at the center of the canvas. Map <code>mouseX</code> to the circle's size (20 to 300) and map <code>mouseY</code> to the circle's fill color — use <code>colorMode(HSB)</code> and map Y to hue (0 to 360).</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n  colorMode(HSB, 360, 100, 100)\n}\n\nfunction draw() {\n  background(0, 0, 95)\n  noStroke()\n\n  let size = map(mouseX, 0, width, 20, 300)\n  let hue = map(mouseY, 0, height, 0, 360)\n\n  fill(hue, 80, 90)\n  circle(width / 2, height / 2, size)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n  colorMode(HSB, 360, 100, 100)\n}\n\nfunction draw() {\n  background(0, 0, 95)\n  noStroke()\n\n  // Map mouseX to size, mouseY to hue\n\n  // Draw a circle at center with mapped values\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+// ┌─────────────────────────────────────────────────────────┐
+// │  MODULE 4 · Loops & Repetition                          │
+// └─────────────────────────────────────────────────────────┘
+
+{
+  module: "Module 4 · Loops & Repetition",
+  title: "For Loops",
+  body: `<p>A <code>for</code> loop repeats code a set number of times:</p>
+<pre><code>for (let i = 0; i < 10; i++) {
+  // runs 10 times, i goes 0,1,2,...,9
+}</code></pre>
+<p>The three parts: <code>let i = 0</code> (start), <code>i < 10</code> (keep going while true), <code>i++</code> (add 1 each time).</p>
+<p>Use <code>i</code> to calculate position, making a row of shapes:</p>
+<pre><code>for (let i = 0; i < 8; i++) {
+  circle(50 + i * 45, 200, 30)
+}</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Use a <code>for</code> loop to draw a row of 10 evenly spaced circles across the canvas.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n  fill("#6c5ce7")\n\n  for (let i = 0; i < 10; i++) {\n    circle(30 + i * 40, 200, 30)\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n  fill(\"#6c5ce7\")\n\n  // Use a for loop to draw 10 circles in a row\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 4 · Loops & Repetition",
+  title: "Loop Math",
+  body: `<p>The loop variable <code>i</code> is just a number — you can use it in any math expression to create patterns:</p>
+<pre><code>// Size grows with i
+circle(x, y, i * 10)
+
+// Color shifts with i
+fill(i * 25, 100, 200)
+
+// Spacing based on i
+rect(i * 50, i * 30, 40, 40)</code></pre>
+<p>You can also normalize <code>i</code> to a 0–1 range by dividing by the total count, which is useful for gradients and smooth transitions:</p>
+<pre><code>let t = i / 10  // 0.0 to 1.0
+let size = 10 + t * 80  // 10 to 90</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw a column of 10 rectangles where each one gets wider as <code>i</code> increases, creating a staircase or pyramid shape. Bonus: make the color change with <code>i</code> too.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n  colorMode(HSB, 360, 100, 100)\n}\n\nfunction draw() {\n  background(0, 0, 15)\n  noStroke()\n\n  for (let i = 0; i < 10; i++) {\n    let w = 40 + i * 30\n    let h = 28\n    let x = (width - w) / 2\n    let y = 40 + i * 34\n    fill(i * 30, 70, 85)\n    rect(x, y, w, h, 4)\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n  colorMode(HSB, 360, 100, 100)\n}\n\nfunction draw() {\n  background(0, 0, 15)\n  noStroke()\n\n  // Draw 10 rectangles that get wider with i\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 4 · Loops & Repetition",
+  title: "Nested Loops",
+  body: `<p>Put one loop inside another to create a <strong>grid</strong>:</p>
+<pre><code>for (let row = 0; row < 5; row++) {
+  for (let col = 0; col < 5; col++) {
+    circle(50 + col * 60, 50 + row * 60, 40)
+  }
+}</code></pre>
+<p>The outer loop steps through rows, the inner loop steps through columns. Together they visit every cell in the grid.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw an 8×8 grid of small circles. Color alternating circles in two different colors (like a checkerboard) using <code>(row + col) % 2</code>.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n  let gap = 44\n  let pad = 28\n\n  for (let row = 0; row < 8; row++) {\n    for (let col = 0; col < 8; col++) {\n      if ((row + col) % 2 === 0) {\n        fill("#2d3436")\n      } else {\n        fill("#dfe6e9")\n      }\n      circle(pad + col * gap, pad + row * gap, 34)\n    }\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  // Nested loops for 8x8 checkerboard grid\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 4 · Loops & Repetition",
+  title: "While Loops",
+  body: `<p>A <code>while</code> loop keeps running as long as its condition is true:</p>
+<pre><code>let x = 0
+while (x < width) {
+  circle(x, 200, 20)
+  x += random(20, 60) // irregular spacing
+}</code></pre>
+<p><code>while</code> is useful when you don't know ahead of time how many iterations you need — for example, filling a space until it's full.</p>
+<p>Be careful: if the condition never becomes false, you get an infinite loop that freezes the page!</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Use a <code>while</code> loop to draw circles from left to right across the canvas with random spacing between them. The loop should stop when <code>x</code> goes past the canvas width.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(30)\n  noLoop()\n  noStroke()\n\n  let x = 20\n  let i = 0\n  let palette = ["#e17055", "#00cec9", "#6c5ce7", "#fdcb6e", "#55efc4"]\n\n  while (x < width - 20) {\n    fill(palette[i % palette.length])\n    let size = random(15, 40)\n    circle(x, 200, size)\n    x += size / 2 + random(10, 30)\n    i++\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(30)\n  noLoop()\n  noStroke()\n\n  let x = 20\n\n  // While loop to draw circles with random spacing\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 4 · Loops & Repetition",
+  title: "Arrays",
+  body: `<p>An <strong>array</strong> stores a list of values in order:</p>
+<pre><code>let sizes = [20, 40, 60, 80, 100]
+let colors = ["#e17055", "#00cec9", "#6c5ce7"]</code></pre>
+<p>Access items by index (starting from 0):</p>
+<pre><code>sizes[0]  // 20
+sizes[2]  // 60
+colors.length  // 3</code></pre>
+<p>Arrays are essential for palettes, lists of points, and collections of objects.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create an array of at least 5 different sizes and an array of 5 matching colors. Use a <code>for</code> loop to draw circles, one per array item, spaced across the canvas.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  let sizes = [30, 50, 70, 45, 60]\n  let colors = ["#e17055", "#00cec9", "#6c5ce7", "#fdcb6e", "#55efc4"]\n\n  for (let i = 0; i < sizes.length; i++) {\n    fill(colors[i])\n    circle(60 + i * 75, 200, sizes[i])\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  let sizes = []\n  let colors = []\n\n  // Fill in the arrays and draw circles\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 4 · Loops & Repetition",
+  title: "Iterating Arrays",
+  body: `<p>Loop through an array using its <code>.length</code>:</p>
+<pre><code>let palette = ["#e17055", "#00cec9", "#6c5ce7"]
+for (let i = 0; i < palette.length; i++) {
+  fill(palette[i])
+  rect(i * 50, 0, 40, 40)
+}</code></pre>
+<p>You can also store coordinate pairs as nested arrays:</p>
+<pre><code>let points = [[100, 100], [200, 150], [300, 80]]
+for (let i = 0; i < points.length; i++) {
+  circle(points[i][0], points[i][1], 20)
+}</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create an array of at least 6 <code>[x, y]</code> coordinate pairs. Loop through them and draw a circle at each point. Then connect consecutive points with lines using <code>line()</code>.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n\n  let points = [[50,300],[120,100],[200,250],[280,80],[340,200],[380,150]]\n\n  // Draw connecting lines\n  stroke("#aaa")\n  strokeWeight(2)\n  for (let i = 0; i < points.length - 1; i++) {\n    line(points[i][0], points[i][1], points[i+1][0], points[i+1][1])\n  }\n\n  // Draw circles\n  noStroke()\n  fill("#e17055")\n  for (let i = 0; i < points.length; i++) {\n    circle(points[i][0], points[i][1], 18)\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n\n  let points = [\n    // Add at least 6 [x, y] pairs\n  ]\n\n  // Draw lines and circles at each point\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+// ┌─────────────────────────────────────────────────────────┐
+// │  MODULE 5 · Transforms & State                          │
+// └─────────────────────────────────────────────────────────┘
+
+{
+  module: "Module 5 · Transforms & State",
+  title: "translate()",
+  body: `<p><code>translate(x, y)</code> moves the <strong>origin</strong> (the 0,0 point) to a new position. After translating, all drawing commands use the new origin.</p>
+<pre><code>translate(200, 200)
+circle(0, 0, 80)  // draws at (200, 200)</code></pre>
+<p>This is useful for drawing things relative to a center point, or for placing groups of shapes together.</p>
+<p>Transforms are <strong>cumulative</strong> — a second <code>translate()</code> adds to the first.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Use <code>translate(width/2, height/2)</code> to move the origin to the center, then draw a crosshair pattern (two lines + a circle) at <code>(0, 0)</code>.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n\n  translate(width / 2, height / 2)\n\n  stroke("#aaa")\n  strokeWeight(1)\n  line(-150, 0, 150, 0)\n  line(0, -150, 0, 150)\n\n  noStroke()\n  fill("#e17055")\n  circle(0, 0, 60)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n\n  // Translate to center, draw a crosshair\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 5 · Transforms & State",
+  title: "rotate() & scale()",
+  body: `<p><code>rotate(angle)</code> rotates everything drawn after it around the current origin. By default, angles are in <strong>radians</strong>:</p>
+<pre><code>rotate(PI / 4)  // 45 degrees in radians</code></pre>
+<p>To use degrees instead:</p>
+<pre><code>angleMode(DEGREES)
+rotate(45)</code></pre>
+<p><code>scale(factor)</code> scales everything up or down:</p>
+<pre><code>scale(2)    // everything is 2x bigger
+scale(0.5)  // everything is half size</code></pre>
+<p>Rotation happens around the <strong>origin</strong>, so combine with <code>translate()</code> to rotate around a specific point.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Translate to the center, then draw a rectangle. Draw the same rectangle 4 times, rotating 22.5 degrees each time (use <code>angleMode(DEGREES)</code>), to create a pinwheel pattern.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n  angleMode(DEGREES)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  translate(width / 2, height / 2)\n\n  let palette = ["#e17055", "#00cec9", "#6c5ce7", "#fdcb6e", "#55efc4", "#fd79a8", "#a29bfe", "#ffeaa7"]\n\n  for (let i = 0; i < 8; i++) {\n    fill(palette[i])\n    rotate(22.5)\n    rect(-10, -120, 20, 100, 4)\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n  angleMode(DEGREES)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  translate(width / 2, height / 2)\n\n  // Draw rotated rectangles in a pinwheel\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 5 · Transforms & State",
+  title: "push() & pop()",
+  body: `<p><code>push()</code> saves the current transform and style state. <code>pop()</code> restores it. Everything between them is isolated:</p>
+<pre><code>push()
+  translate(100, 100)
+  rotate(45)
+  rect(0, 0, 50, 50)  // rotated, at (100,100)
+pop()
+rect(200, 200, 50, 50)  // normal, unaffected</code></pre>
+<p>Without <code>push()/pop()</code>, transforms accumulate and affect everything after them. With it, each group is independent.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw three squares at different positions, each rotated to a different angle. Use <code>push()/pop()</code> around each so their transforms don't interfere with each other.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n  angleMode(DEGREES)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  push()\n  translate(100, 200)\n  rotate(15)\n  fill("#e17055")\n  rect(-40, -40, 80, 80)\n  pop()\n\n  push()\n  translate(200, 200)\n  rotate(45)\n  fill("#00cec9")\n  rect(-40, -40, 80, 80)\n  pop()\n\n  push()\n  translate(300, 200)\n  rotate(-20)\n  fill("#6c5ce7")\n  rect(-40, -40, 80, 80)\n  pop()\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n  angleMode(DEGREES)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n\n  // Draw 3 independently rotated squares using push/pop\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 5 · Transforms & State",
+  title: "Combining Transforms",
+  body: `<p>Transforms are applied in order: <code>translate</code> first, then <code>rotate</code>, gives a different result than rotating first. The common pattern is:</p>
+<pre><code>translate(x, y)  // move to position
+rotate(angle)    // rotate in place
+rect(-w/2, -h/2, w, h)  // draw centered</code></pre>
+<p>This draws a rectangle centered at <code>(x, y)</code>, rotated by <code>angle</code>.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Use a loop to draw 12 small rectangles arranged in a circle (like clock marks). For each, translate to the center, rotate by <code>i * 30</code> degrees, then translate outward, and draw the rectangle.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n  angleMode(DEGREES)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n  fill("#2d3436")\n\n  for (let i = 0; i < 12; i++) {\n    push()\n    translate(width / 2, height / 2)\n    rotate(i * 30)\n    translate(0, -140)\n    rect(-4, -15, 8, 30, 2)\n    pop()\n  }\n\n  // Center dot\n  fill("#e17055")\n  circle(width / 2, height / 2, 16)\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n  angleMode(DEGREES)\n}\n\nfunction draw() {\n  background(240)\n  noStroke()\n  fill(\"#2d3436\")\n\n  // Draw 12 clock marks in a circle\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 5 · Transforms & State",
+  title: "Transform Thinking",
+  body: `<p>The key mindset: think in <strong>local coordinates</strong>. When you <code>push()</code> and <code>translate()</code>, you're entering a little local world where <code>(0, 0)</code> is wherever you translated to.</p>
+<p>This lets you build complex compositions by nesting groups:</p>
+<pre><code>push()
+  translate(100, 100)  // group position
+  // draw a house at (0,0) in local coords
+  push()
+    translate(0, -40)  // chimney, relative to house
+    rect(-5, -20, 10, 20)
+  pop()
+pop()</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Build a small "flower" function using nested push/pop: a center circle, and petals drawn by translating out from center at evenly spaced angles. Draw 3 flowers at different positions on the canvas.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n  angleMode(DEGREES)\n}\n\nfunction draw() {\n  background("#e8f5e9")\n  noStroke()\n\n  drawFlower(100, 150, "#e17055", "#fdcb6e")\n  drawFlower(250, 200, "#6c5ce7", "#a29bfe")\n  drawFlower(180, 320, "#00cec9", "#55efc4")\n}\n\nfunction drawFlower(x, y, petalColor, centerColor) {\n  push()\n  translate(x, y)\n\n  fill(petalColor)\n  for (let i = 0; i < 6; i++) {\n    push()\n    rotate(i * 60)\n    ellipse(0, -25, 20, 40)\n    pop()\n  }\n\n  fill(centerColor)\n  circle(0, 0, 24)\n  pop()\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n  angleMode(DEGREES)\n}\n\nfunction draw() {\n  background(\"#e8f5e9\")\n  noStroke()\n\n  // Draw flowers at different positions\n  // Each flower: center circle + petals around it\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+// ┌─────────────────────────────────────────────────────────┐
+// │  MODULE 6 · Random & Noise                              │
+// └─────────────────────────────────────────────────────────┘
+
+{
+  module: "Module 6 · Random & Noise",
+  title: "random()",
+  body: `<p><code>random()</code> generates random numbers. It has several forms:</p>
+<pre><code>random()          // 0 to 1
+random(100)       // 0 to 100
+random(50, 150)   // 50 to 150
+random(["a","b"]) // random array pick</code></pre>
+<p>Each time <code>draw()</code> runs (or the sketch reloads), you get different values. This is what makes generative art — same code, different output every time.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw 30 circles with random positions, random sizes (10–60), and random colors picked from a palette array. Use <code>noLoop()</code> so the pattern stays fixed once drawn.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(30)\n  noLoop()\n  noStroke()\n\n  let palette = ["#e17055", "#00cec9", "#6c5ce7", "#fdcb6e", "#55efc4"]\n\n  for (let i = 0; i < 30; i++) {\n    fill(random(palette))\n    circle(random(20, 380), random(20, 380), random(10, 60))\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(30)\n  noLoop()\n  noStroke()\n\n  let palette = [\"#e17055\", \"#00cec9\", \"#6c5ce7\", \"#fdcb6e\", \"#55efc4\"]\n\n  // Draw 30 random circles\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 6 · Random & Noise",
+  title: "randomSeed()",
+  body: `<p>What if you want random-looking results that are <strong>reproducible</strong>? <code>randomSeed(n)</code> makes <code>random()</code> produce the same sequence every time for a given seed number:</p>
+<pre><code>randomSeed(42)
+random()  // always the same value
+random()  // always the same second value</code></pre>
+<p>Different seeds give different outputs, but the <strong>same seed always gives the same output</strong>. This is the foundation of reproducible generative art.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Take your random circles from the last lesson and add <code>randomSeed(42)</code> at the top of <code>draw()</code>. Run it multiple times — it should always look identical. Then try changing the seed number to see a different composition.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(30)\n  noLoop()\n  noStroke()\n  randomSeed(42)  // change this number for different outputs\n\n  let palette = ["#e17055", "#00cec9", "#6c5ce7", "#fdcb6e", "#55efc4"]\n\n  for (let i = 0; i < 30; i++) {\n    fill(random(palette))\n    circle(random(20, 380), random(20, 380), random(10, 60))\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(30)\n  noLoop()\n  noStroke()\n\n  // Add randomSeed() here\n\n  let palette = [\"#e17055\", \"#00cec9\", \"#6c5ce7\", \"#fdcb6e\", \"#55efc4\"]\n\n  for (let i = 0; i < 30; i++) {\n    fill(random(palette))\n    circle(random(20, 380), random(20, 380), random(10, 60))\n  }\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 6 · Random & Noise",
+  title: "Noise",
+  body: `<p><code>noise(x)</code> returns smooth, organic-looking random values between 0 and 1. Unlike <code>random()</code>, nearby inputs produce nearby outputs:</p>
+<pre><code>noise(0.0)  // e.g. 0.42
+noise(0.01) // e.g. 0.43 (very close)
+noise(1.0)  // e.g. 0.71 (different)</code></pre>
+<p>The input controls where you "sample" from the noise field. Smaller steps = smoother curves, bigger steps = more jagged.</p>
+<p>For 2D patterns, pass two arguments: <code>noise(x, y)</code>.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw a wavy line across the canvas. Use a <code>for</code> loop where <code>x</code> goes from 0 to the canvas width. For each <code>x</code>, calculate <code>y</code> using <code>noise(x * 0.01) * height</code>. Connect the points with <code>vertex()</code> inside a <code>beginShape()/endShape()</code>.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noLoop()\n  noFill()\n  stroke("#6c5ce7")\n  strokeWeight(3)\n\n  beginShape()\n  for (let x = 0; x <= width; x += 4) {\n    let y = noise(x * 0.01) * height\n    vertex(x, y)\n  }\n  endShape()\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noLoop()\n  noFill()\n  stroke(\"#6c5ce7\")\n  strokeWeight(3)\n\n  // Draw a noise-based wavy line\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 6 · Random & Noise",
+  title: "noiseSeed()",
+  body: `<p>Just like <code>randomSeed()</code>, <code>noiseSeed(n)</code> makes noise values reproducible:</p>
+<pre><code>noiseSeed(99)
+noise(0.5)  // always the same</code></pre>
+<p>In practice, you often seed both together for full reproducibility:</p>
+<pre><code>randomSeed(42)
+noiseSeed(42)</code></pre>
+<p>Noise is great for organic textures. Try 2D noise for a grid:</p>
+<pre><code>let brightness = noise(col * 0.1, row * 0.1) * 255</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a grid of small squares where each square's brightness is controlled by 2D <code>noise(col * 0.1, row * 0.1)</code>. Use <code>noiseSeed()</code> to make it reproducible. The result should look like a blurry terrain map.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(0)\n  noLoop()\n  noStroke()\n  noiseSeed(42)\n\n  let s = 8\n  for (let row = 0; row < height / s; row++) {\n    for (let col = 0; col < width / s; col++) {\n      let b = noise(col * 0.08, row * 0.08) * 255\n      fill(b)\n      rect(col * s, row * s, s, s)\n    }\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(0)\n  noLoop()\n  noStroke()\n  noiseSeed(42)\n\n  // Grid of noise-colored squares\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 6 · Random & Noise",
+  title: "Controlled Chaos",
+  body: `<p>The philosophy of generative art: <strong>same seed = same piece, different seed = different piece</strong>. Your code defines the <em>rules</em> and <em>ranges</em>. The seed picks the specific outcome.</p>
+<p>What to randomize: counts, positions, sizes, colors (from a palette), angles, spacing.</p>
+<p>What to keep fixed: the overall concept, layering order, background color, canvas size.</p>
+<p>Range design matters: <code>random(85, 95)</code> gives subtle variation. <code>random(20, 200)</code> gives dramatic differences between seeds.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a "controlled chaos" sketch: seed everything with <code>randomSeed(42)</code> and <code>noiseSeed(42)</code>. Draw a random number of shapes (5–15) at random positions, with colors from a palette, sizes from a range. Run it, then change the seed — you should get a totally different but equally coherent composition.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  noLoop()\n  randomSeed(42)\n  noiseSeed(42)\n\n  background("#f5f0e1")\n  noStroke()\n\n  let palette = ["#e17055", "#00cec9", "#6c5ce7", "#fdcb6e", "#2d3436"]\n  let count = floor(random(6, 16))\n\n  for (let i = 0; i < count; i++) {\n    fill(random(palette))\n    let x = random(40, 360)\n    let y = random(40, 360)\n    let size = random(20, 100)\n\n    if (random() > 0.5) {\n      circle(x, y, size)\n    } else {\n      rect(x - size/2, y - size/2, size, size, random(0, 12))\n    }\n  }\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  noLoop()\n  randomSeed(42)\n  noiseSeed(42)\n\n  background(\"#f5f0e1\")\n  noStroke()\n\n  let palette = [\"#e17055\", \"#00cec9\", \"#6c5ce7\", \"#fdcb6e\", \"#2d3436\"]\n\n  // Draw a random number of random shapes from the palette\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+// ┌─────────────────────────────────────────────────────────┐
+// │  MODULE 7 · Functions & Structure                       │
+// └─────────────────────────────────────────────────────────┘
+
+{
+  module: "Module 7 · Functions & Structure",
+  title: "Writing Functions",
+  body: `<p>A <strong>function</strong> is a reusable block of code with a name. Define it with parameters so you can call it multiple times with different inputs:</p>
+<pre><code>function drawStar(x, y, size) {
+  push()
+  translate(x, y)
+  // drawing code...
+  pop()
+}</code></pre>
+<p>Then call it as many times as you want:</p>
+<pre><code>drawStar(100, 100, 40)
+drawStar(300, 200, 60)</code></pre>
+<p>Functions let you think at a higher level: "draw a star here" instead of repeating all the drawing commands.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Write a function <code>drawDiamond(x, y, size, col)</code> that draws a diamond (rotated square) at the given position, size, and color. Call it at least 5 times with different arguments.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n  angleMode(DEGREES)\n}\n\nfunction draw() {\n  background(30)\n  noLoop()\n  noStroke()\n\n  drawDiamond(80, 200, 50, "#e17055")\n  drawDiamond(160, 150, 35, "#00cec9")\n  drawDiamond(240, 250, 60, "#6c5ce7")\n  drawDiamond(300, 130, 40, "#fdcb6e")\n  drawDiamond(200, 330, 45, "#55efc4")\n}\n\nfunction drawDiamond(x, y, size, col) {\n  push()\n  translate(x, y)\n  rotate(45)\n  fill(col)\n  rect(-size/2, -size/2, size, size)\n  pop()\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n  angleMode(DEGREES)\n}\n\nfunction draw() {\n  background(30)\n  noLoop()\n  noStroke()\n\n  // Call drawDiamond multiple times\n\n}\n\n// Define your drawDiamond function below\n",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 7 · Functions & Structure",
+  title: "Return Values",
+  body: `<p>Functions can <strong>return</strong> a value using <code>return</code>:</p>
+<pre><code>function randomColor(palette) {
+  return palette[floor(random(palette.length))]
+}
+
+let c = randomColor(myPalette)
+fill(c)</code></pre>
+<p>Use return values for calculations, color selection, random decisions — anything where a function computes something another part of your code needs.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Write a function <code>randomBetween(a, b)</code> that returns a random integer between <code>a</code> and <code>b</code> (inclusive). Use it to draw a grid where each cell's size varies randomly.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noLoop()\n  noStroke()\n  randomSeed(7)\n\n  let palette = ["#e17055", "#00cec9", "#6c5ce7", "#fdcb6e"]\n  let gap = 50\n\n  for (let row = 0; row < 8; row++) {\n    for (let col = 0; col < 8; col++) {\n      let s = randomBetween(15, 40)\n      let cx = 25 + col * gap\n      let cy = 25 + row * gap\n      fill(palette[randomBetween(0, palette.length - 1)])\n      rect(cx - s/2, cy - s/2, s, s, 3)\n    }\n  }\n}\n\nfunction randomBetween(a, b) {\n  return floor(random(a, b + 1))\n}</div>`,
+  starterCode: "function setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  background(240)\n  noLoop()\n  noStroke()\n  randomSeed(7)\n\n  let palette = [\"#e17055\", \"#00cec9\", \"#6c5ce7\", \"#fdcb6e\"]\n\n  // Use randomBetween() to draw a grid with varied sizes\n\n}\n\n// Write randomBetween(a, b) function\n",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 7 · Functions & Structure",
+  title: "Organizing a Sketch",
+  body: `<p>Well-organized sketches follow a pattern:</p>
+<pre><code>// 1. Global variables at top
+let palette, seed
+
+// 2. setup() — canvas, settings
+function setup() { ... }
+
+// 3. draw() — main composition
+function draw() { ... }
+
+// 4. Helper functions below
+function drawShape() { ... }
+function pickColor() { ... }</code></pre>
+<p>Keep <code>draw()</code> high-level — it should read like an outline of your piece. Push details into helper functions.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Refactor a sketch with proper structure: global palette at top, <code>setup()</code> for canvas, <code>draw()</code> that calls helpers like <code>drawBackground()</code>, <code>drawShapes()</code>, and <code>drawAccents()</code>. Each helper draws one layer.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">let palette = ["#e17055", "#00cec9", "#6c5ce7", "#fdcb6e", "#55efc4"]\n\nfunction setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  noLoop()\n  randomSeed(42)\n  background("#f5f0e1")\n\n  drawLargeShapes()\n  drawSmallDots()\n  drawAccentLines()\n}\n\nfunction drawLargeShapes() {\n  noStroke()\n  for (let i = 0; i < 5; i++) {\n    fill(random(palette))\n    circle(random(60, 340), random(60, 340), random(60, 140))\n  }\n}\n\nfunction drawSmallDots() {\n  noStroke()\n  for (let i = 0; i < 40; i++) {\n    fill(random(palette))\n    circle(random(width), random(height), random(4, 12))\n  }\n}\n\nfunction drawAccentLines() {\n  stroke(60)\n  strokeWeight(1.5)\n  for (let i = 0; i < 6; i++) {\n    let x = random(width)\n    let y = random(height)\n    line(x, y, x + random(-60, 60), y + random(-60, 60))\n  }\n}</div>`,
+  starterCode: "let palette = [\"#e17055\", \"#00cec9\", \"#6c5ce7\", \"#fdcb6e\", \"#55efc4\"]\n\nfunction setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  noLoop()\n  randomSeed(42)\n  background(\"#f5f0e1\")\n\n  // Call your layer functions here\n}\n\n// Define helper functions for each layer\n",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+{
+  module: "Module 7 · Functions & Structure",
+  title: "Design Patterns",
+  body: `<p>Most generative art follows a <strong>layered drawing pattern</strong>:</p>
+<ol style="margin-left:20px;margin-top:8px;margin-bottom:8px;">
+<li>Background / base tone</li>
+<li>Large shapes (fills, washes)</li>
+<li>Medium detail (lines, patterns)</li>
+<li>Small accents (dots, marks)</li>
+</ol>
+<p>Each layer builds on the previous. This front-to-back approach creates natural depth.</p>
+<p>Another pattern: <strong>composition grids</strong>. Divide the canvas into regions and fill each differently:</p>
+<pre><code>// Divide canvas into a random grid
+// For each cell: pick shape, color, pattern</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a layered composition with 4 distinct layers: a colored background, large circles, a grid of small shapes, and thin accent lines on top. Organize each layer as its own function.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">let palette = ["#264653", "#2a9d8f", "#e9c46a", "#f4a261", "#e76f51"]\n\nfunction setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  noLoop()\n  randomSeed(99)\n  background("#f1faee")\n\n  drawWashes()\n  drawGrid()\n  drawAccents()\n}\n\nfunction drawWashes() {\n  noStroke()\n  for (let i = 0; i < 4; i++) {\n    fill(random(palette) + "60")\n    circle(random(width), random(height), random(100, 220))\n  }\n}\n\nfunction drawGrid() {\n  noStroke()\n  for (let y = 30; y < height; y += 40) {\n    for (let x = 30; x < width; x += 40) {\n      fill(random(palette))\n      if (random() > 0.5) {\n        circle(x, y, random(6, 18))\n      } else {\n        rect(x - 5, y - 5, random(6, 14), random(6, 14))\n      }\n    }\n  }\n}\n\nfunction drawAccents() {\n  stroke(30, 80)\n  strokeWeight(1)\n  for (let i = 0; i < 15; i++) {\n    let x = random(width)\n    let y = random(height)\n    line(x, y, x + random(-50, 50), y + random(-50, 50))\n  }\n}</div>`,
+  starterCode: "let palette = [\"#264653\", \"#2a9d8f\", \"#e9c46a\", \"#f4a261\", \"#e76f51\"]\n\nfunction setup() {\n  createCanvas(400, 400)\n}\n\nfunction draw() {\n  noLoop()\n  randomSeed(99)\n  background(\"#f1faee\")\n\n  // Layer 1: Large semi-transparent washes\n\n  // Layer 2: Grid of small shapes\n\n  // Layer 3: Thin accent lines\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: false
+},
+
+// ┌─────────────────────────────────────────────────────────┐
+// │  MODULE 8 · Intro to p5.brush                           │
+// └─────────────────────────────────────────────────────────┘
+
+{
+  module: "Module 8 · Intro to p5.brush",
+  title: "What is p5.brush?",
+  body: `<p><strong>p5.brush</strong> is a library that adds natural media to p5.js — pencils, charcoal, markers, watercolor fills, hatch patterns, and more. It makes your code feel like it was drawn by hand.</p>
+<p>It requires two things:</p>
+<ol style="margin-left:20px;margin-top:8px;margin-bottom:8px;">
+<li>p5.js version 2.x</li>
+<li>A <strong>WEBGL</strong> canvas</li>
+</ol>
+<p>The library initializes automatically when you create a canvas. You can scale all brushes with <code>brush.scaleBrushes()</code>.</p>
+<pre><code>async function setup() {
+  createCanvas(400, 400, WEBGL)
+  brush.scaleBrushes(2)
+  angleMode(DEGREES)
+  background("#fffceb")
+}</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a WEBGL canvas with p5.brush. Set up the canvas with <code>brush.scaleBrushes(2)</code>, set the angle mode to degrees, and draw a warm paper-colored background. Then use <code>brush.set("HB", "#333", 1)</code> to pick the HB pencil and draw a single line with <code>brush.line()</code>.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.set("HB", "#333", 1)\n  brush.line(50, 200, 350, 200)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Set a brush and draw a line\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 8 · Intro to p5.brush",
+  title: "WEBGL & Coordinates",
+  body: `<p>In WEBGL mode, the <strong>origin (0, 0) is at the center</strong> of the canvas — not the top-left corner like normal 2D mode.</p>
+<p>To work with familiar top-left coordinates, add this at the start of <code>draw()</code>:</p>
+<pre><code>translate(-width/2, -height/2)</code></pre>
+<p>Now <code>(0, 0)</code> is at the top-left again, and <code>(width, height)</code> is at the bottom-right.</p>
+<p>We also call <code>noLoop()</code> in <code>draw()</code> because p5.brush sketches are typically single-frame compositions, not animations.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Without the <code>translate()</code> offset, draw a brush line from <code>(0, 0)</code> to <code>(100, 100)</code> — you'll see it starts from the center. Then add <code>translate(-width/2, -height/2)</code> and run again to see the difference.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)  // comment this out to see the difference\n  noLoop()\n\n  brush.set("2B", "#333", 1)\n  brush.line(0, 0, 100, 100)\n\n  // Draw a rectangle to show where (50,50) is\n  brush.set("pen", "#c0392b", 0.8)\n  brush.line(40, 50, 160, 50)\n  brush.line(50, 40, 50, 160)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  // Try with and without this line:\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.set(\"2B\", \"#333\", 1)\n  brush.line(0, 0, 100, 100)\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 8 · Intro to p5.brush",
+  title: "Your First Brush Stroke",
+  body: `<p>Set a brush with <code>brush.set(name, color, weight)</code>:</p>
+<pre><code>brush.set("HB", "#333", 1)
+// name: which brush type
+// color: hex string or p5.Color
+// weight: thickness multiplier</code></pre>
+<p>Then draw with it:</p>
+<pre><code>brush.line(x1, y1, x2, y2)</code></pre>
+<p>Each brush type has a unique character — pencil looks different from marker, which looks different from charcoal. The weight multiplier scales the brush's base thickness.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw 5 parallel horizontal lines using the <code>"HB"</code> brush. Space them about 40px apart. Try different weight values for each line (0.5, 1, 1.5, 2, 2.5) to see how weight affects thickness.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  let weights = [0.5, 1, 1.5, 2, 2.5]\n\n  for (let i = 0; i < 5; i++) {\n    brush.set("HB", "#333", weights[i])\n    brush.line(60, 100 + i * 50, 340, 100 + i * 50)\n  }\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Draw 5 HB pencil lines with increasing weight\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 8 · Intro to p5.brush",
+  title: "Available Brushes",
+  body: `<p>p5.brush comes with several built-in brush types. Use <code>brush.box()</code> to see them all. The main ones:</p>
+<ul style="margin-left:20px;margin-top:8px;margin-bottom:8px;">
+<li><strong>HB, 2B</strong> — pencil-like, subtle texture</li>
+<li><strong>pen, rotring</strong> — ink pens, clean and precise</li>
+<li><strong>charcoal</strong> — thick, textured, expressive</li>
+<li><strong>marker</strong> — bold, smooth, opaque</li>
+<li><strong>spray</strong> — scattered dots like spray paint</li>
+</ul>
+<p>Each has its own personality. The best way to learn them is to try them.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw a horizontal line with each of these brushes: <code>"HB"</code>, <code>"2B"</code>, <code>"pen"</code>, <code>"rotring"</code>, <code>"charcoal"</code>, and <code>"marker"</code>. Label each (you can use the position to know which is which).</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  let brushes = ["HB", "2B", "pen", "rotring", "charcoal", "marker"]\n\n  for (let i = 0; i < brushes.length; i++) {\n    brush.set(brushes[i], "#2d3436", 1)\n    brush.line(80, 50 + i * 55, 320, 50 + i * 55)\n  }\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Draw a line with each brush type\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 8 · Intro to p5.brush",
+  title: "Brush Weight & Color",
+  body: `<p>You can change brush properties independently:</p>
+<pre><code>brush.pick("charcoal")     // change brush type only
+brush.stroke("#c0392b")    // change color only
+brush.strokeWeight(2)      // change weight only
+brush.noStroke()           // disable stroke</code></pre>
+<p><code>brush.set()</code> is a shorthand that sets all three at once, but the individual functions give you more control.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw a composition using <code>brush.pick()</code>, <code>brush.stroke()</code>, and <code>brush.strokeWeight()</code>. Start with one brush, draw some lines, then change just the color and draw more, then change just the weight and draw more.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Start with charcoal\n  brush.set("charcoal", "#2d3436", 1)\n  brush.line(50, 80, 350, 80)\n  brush.line(50, 110, 350, 110)\n\n  // Same brush, different color\n  brush.stroke("#c0392b")\n  brush.line(50, 170, 350, 170)\n  brush.line(50, 200, 350, 200)\n\n  // Same brush+color, heavier weight\n  brush.strokeWeight(2.5)\n  brush.line(50, 260, 350, 260)\n\n  // Switch to pen, keep color\n  brush.pick("pen")\n  brush.strokeWeight(1)\n  brush.line(50, 320, 350, 320)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Experiment with pick(), stroke(), strokeWeight()\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 8 · Intro to p5.brush",
+  title: "Splines & Curves",
+  body: `<p><code>brush.spline(points, curvature)</code> draws a smooth curve through an array of points:</p>
+<pre><code>brush.spline([
+  [50, 200],
+  [150, 100],
+  [250, 250],
+  [350, 150]
+], 0.5)</code></pre>
+<p>Each point can optionally include a pressure value: <code>[x, y, pressure]</code>. Pressure affects line thickness along the stroke.</p>
+<p>Curvature ranges from 0 (angular) to 1 (very smooth). Default is around 0.5.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw a flowing curve using <code>brush.spline()</code> with at least 6 points. Try adding pressure values to some points — use higher pressure (1.5) in the middle and lower (0.3) at the ends to create a calligraphic feeling.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.set("2B", "#2d3436", 1.2)\n  brush.spline([\n    [40, 300, 0.3],\n    [100, 150, 0.8],\n    [160, 280, 1.5],\n    [230, 100, 1.2],\n    [300, 250, 0.8],\n    [370, 120, 0.3]\n  ], 0.6)\n\n  brush.set("pen", "#c0392b", 0.8)\n  brush.spline([\n    [40, 350, 0.4],\n    [130, 200, 1],\n    [220, 320, 1.3],\n    [310, 180, 0.8],\n    [370, 280, 0.4]\n  ], 0.7)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Draw splines with pressure variation\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+// ┌─────────────────────────────────────────────────────────┐
+// │  MODULE 9 · Watercolor Fills                            │
+// └─────────────────────────────────────────────────────────┘
+
+{
+  module: "Module 9 · Watercolor Fills",
+  title: "brush.fill()",
+  body: `<p>p5.brush can fill shapes with a <strong>watercolor</strong> effect — soft edges, organic bleed, paper texture. Set it with:</p>
+<pre><code>brush.fill(color, opacity)</code></pre>
+<p>Opacity uses p5-style alpha (0–255). Then draw a shape:</p>
+<pre><code>brush.fill("#1a5c4c", 100)
+brush.noStroke()
+brush.circle(200, 200, 120, 0.3)</code></pre>
+<p>The last argument on <code>brush.circle()</code> is hand-drawn irregularity (0–1).</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw three watercolor circles in different colors, slightly overlapping so you can see how the transparent washes blend. Use <code>brush.noStroke()</code> so there's no outline — just the soft fill.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n\n  brush.fill("#1a5c4c", 100)\n  brush.circle(150, 180, 110, 0.3)\n\n  brush.fill("#8b2e3b", 90)\n  brush.circle(230, 200, 100, 0.25)\n\n  brush.fill("#2c4a7c", 80)\n  brush.circle(180, 270, 95, 0.3)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n\n  // Draw three overlapping watercolor circles\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 9 · Watercolor Fills",
+  title: "Fill Bleed",
+  body: `<p><code>brush.fillBleed(strength, direction)</code> controls how much the watercolor bleeds past the shape edges:</p>
+<pre><code>brush.fillBleed(0.3, "out")  // bleeds outward
+brush.fillBleed(0.2, "in")   // bleeds inward</code></pre>
+<p>Strength ranges from 0 (no bleed) to 1 (maximum bleed). Direction is <code>"out"</code> (default) or <code>"in"</code>.</p>
+<p>More bleed = more organic, watercolor feel. Less bleed = cleaner edges.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw three rectangles side by side. Give each a different bleed amount: 0.05 (tight), 0.2 (medium), and 0.5 (heavy). See how the edges change.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n\n  brush.fill("#2c4a7c", 100)\n  brush.fillBleed(0.05)\n  brush.rect(30, 120, 100, 160)\n\n  brush.fill("#8b2e3b", 100)\n  brush.fillBleed(0.2, "out")\n  brush.rect(150, 120, 100, 160)\n\n  brush.fill("#1a5c4c", 100)\n  brush.fillBleed(0.5, "out")\n  brush.rect(270, 120, 100, 160)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n\n  // Three rectangles with different bleed amounts\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 9 · Watercolor Fills",
+  title: "Fill Texture",
+  body: `<p><code>brush.fillTexture(textureStrength, borderIntensity)</code> adds paper-like texture to watercolor fills:</p>
+<pre><code>brush.fillTexture(0.6, 0.4)
+// textureStrength: 0–1 (how grainy)
+// borderIntensity: 0–1 (how dark the edge)</code></pre>
+<p>Combined with bleed, you get rich, organic fills that look like real watercolor on paper.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw two large circles. Give the first low texture (0.2, 0.1) for a smooth wash, and the second high texture (0.7, 0.6) for a gritty, papery effect. Use different colors so you can compare them clearly.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n  brush.fillBleed(0.2)\n\n  // Smooth wash\n  brush.fill("#2c4a7c", 100)\n  brush.fillTexture(0.2, 0.1)\n  brush.circle(140, 200, 130, 0.3)\n\n  // Gritty texture\n  brush.fill("#8b2e3b", 100)\n  brush.fillTexture(0.7, 0.6)\n  brush.circle(280, 200, 130, 0.3)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n  brush.fillBleed(0.2)\n\n  // Smooth circle vs textured circle\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 9 · Watercolor Fills",
+  title: "Shapes with Fill",
+  body: `<p>Watercolor fill works with several shape types:</p>
+<pre><code>brush.circle(x, y, radius, irregularity)
+brush.rect(x, y, w, h)
+brush.polygon([[x1,y1], [x2,y2], [x3,y3], ...])</code></pre>
+<p>Note that <code>brush.rect()</code> defaults to <code>"corner"</code> mode. Pass <code>"center"</code> as the 5th argument to draw from the center:</p>
+<pre><code>brush.rect(200, 200, 100, 100, "center")</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a composition with all three filled shape types: a <code>brush.circle()</code>, a <code>brush.rect()</code>, and a <code>brush.polygon()</code> (a triangle). Give each a different color and slightly different bleed/texture settings.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n\n  // Circle\n  brush.fill("#1a5c4c", 90)\n  brush.fillBleed(0.2)\n  brush.fillTexture(0.5, 0.3)\n  brush.circle(120, 160, 100, 0.3)\n\n  // Rectangle\n  brush.fill("#8b2e3b", 85)\n  brush.fillBleed(0.15)\n  brush.fillTexture(0.4, 0.4)\n  brush.rect(210, 100, 140, 120)\n\n  // Triangle polygon\n  brush.fill("#2c4a7c", 95)\n  brush.fillBleed(0.25)\n  brush.fillTexture(0.6, 0.5)\n  brush.polygon([[100, 280], [250, 350], [140, 380]])\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n\n  // Draw a filled circle, rectangle, and polygon\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 9 · Watercolor Fills",
+  title: "Layering Washes",
+  body: `<p>Real watercolor builds depth through <strong>layering</strong> — multiple semi-transparent washes on top of each other. With p5.brush, draw multiple fills in sequence:</p>
+<pre><code>brush.fill("#1a5c4c", 50)  // light wash
+brush.circle(200, 200, 150, 0.4)
+
+brush.fill("#1a5c4c", 40)  // second layer
+brush.circle(210, 210, 120, 0.3)</code></pre>
+<p>Each layer adds pigment. Overlapping washes create darker, richer areas — just like painting.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Build a layered watercolor wash: draw 3–4 overlapping circles of the same color but different sizes and positions, using low opacity (40–70). The overlapping areas should be noticeably darker and richer.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n  brush.fillBleed(0.2, "out")\n  brush.fillTexture(0.5, 0.3)\n\n  // Layer 1 — large background wash\n  brush.fill("#1a5c4c", 45)\n  brush.circle(180, 190, 160, 0.4)\n\n  // Layer 2 — offset\n  brush.fill("#1a5c4c", 50)\n  brush.circle(220, 200, 130, 0.35)\n\n  // Layer 3 — smaller, denser\n  brush.fill("#1a5c4c", 55)\n  brush.circle(200, 220, 90, 0.3)\n\n  // A second color to contrast\n  brush.fill("#8b2e3b", 45)\n  brush.circle(280, 280, 100, 0.35)\n\n  brush.fill("#8b2e3b", 50)\n  brush.circle(260, 300, 70, 0.3)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n  brush.fillBleed(0.2, \"out\")\n  brush.fillTexture(0.5, 0.3)\n\n  // Layer multiple semi-transparent washes\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+// ┌─────────────────────────────────────────────────────────┐
+// │  MODULE 10 · Hatching                                   │
+// └─────────────────────────────────────────────────────────┘
+
+{
+  module: "Module 10 · Hatching",
+  title: "What is Hatching?",
+  body: `<p><strong>Hatching</strong> fills a shape with parallel lines — like cross-hatching in a pencil drawing. In p5.brush, you activate hatching <em>before</em> drawing a shape, and disable it after:</p>
+<pre><code>brush.hatch(8, 45)       // spacing 8px, angle 45°
+brush.noStroke()
+brush.noFill()
+brush.rect(50, 50, 200, 200)
+brush.noHatch()</code></pre>
+<p>The lines inside the shape are drawn with whatever brush you set via <code>brush.hatchStyle()</code>.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Set a hatch style with <code>brush.hatchStyle("rotring", "#333", 0.8)</code>, activate hatching with <code>brush.hatch(8, 45)</code>, and draw a rectangle. Remember to call <code>brush.noHatch()</code> after.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.hatchStyle("rotring", "#333", 0.8)\n  brush.hatch(8, 45)\n  brush.noStroke()\n  brush.noFill()\n  brush.rect(80, 80, 240, 240)\n  brush.noHatch()\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Set hatch style, activate hatching, draw a shape\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 10 · Hatching",
+  title: "Hatch Style",
+  body: `<p><code>brush.hatchStyle(name, color, weight)</code> sets which brush is used to draw the hatch lines — independently from your regular stroke brush:</p>
+<pre><code>brush.hatchStyle("HB", "#555", 0.6)</code></pre>
+<p>This means you can have one brush for outlines and a completely different one for hatching. Try <code>"rotring"</code> for crisp technical hatching, <code>"HB"</code> for a sketchy feel, or <code>"charcoal"</code> for expressive marks.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw three circles side by side. Give each a different hatch style — one with <code>"rotring"</code>, one with <code>"HB"</code>, and one with <code>"charcoal"</code>. Keep the same angle and spacing so you can compare the brush textures.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n  brush.noFill()\n\n  // Rotring\n  brush.hatchStyle("rotring", "#333", 0.7)\n  brush.hatch(6, 45)\n  brush.circle(90, 200, 100, 0.1)\n  brush.noHatch()\n\n  // HB pencil\n  brush.hatchStyle("HB", "#444", 0.8)\n  brush.hatch(6, 45)\n  brush.circle(210, 200, 100, 0.1)\n  brush.noHatch()\n\n  // Charcoal\n  brush.hatchStyle("charcoal", "#333", 0.6)\n  brush.hatch(6, 45)\n  brush.circle(330, 200, 100, 0.1)\n  brush.noHatch()\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n  brush.noFill()\n\n  // Three hatched circles with different brush styles\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 10 · Hatching",
+  title: "Hatch Parameters",
+  body: `<p><code>brush.hatch(distance, angle, options)</code> takes an optional third argument:</p>
+<pre><code>brush.hatch(8, 45, {
+  rand: 0.05,       // randomness in line position (0–1)
+  continuous: false, // true = lines continue across shapes
+  gradient: 0        // 0–1, fades hatch lines across shape
+})</code></pre>
+<p><code>rand</code> adds a hand-drawn wobble. <code>gradient</code> makes lines fade from one side, creating a shading effect.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Draw two hatched rectangles: one with <code>rand: 0</code> and <code>gradient: 0</code> (perfectly even), and one with <code>rand: 0.1</code> and <code>gradient: 0.5</code> (organic and shaded). Compare the visual difference.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n  brush.noFill()\n  brush.hatchStyle("rotring", "#2d3436", 0.7)\n\n  // Clean and even\n  brush.hatch(7, 60, { rand: 0, gradient: 0 })\n  brush.rect(40, 100, 150, 200)\n  brush.noHatch()\n\n  // Organic and shaded\n  brush.hatch(7, 60, { rand: 0.1, gradient: 0.5 })\n  brush.rect(220, 100, 150, 200)\n  brush.noHatch()\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n  brush.noFill()\n  brush.hatchStyle(\"rotring\", \"#2d3436\", 0.7)\n\n  // Even hatching vs organic hatching\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 10 · Hatching",
+  title: "Combining Fill + Hatch",
+  body: `<p>The real magic happens when you layer <strong>watercolor fill underneath</strong> and <strong>hatching on top</strong>. This mimics traditional mixed-media illustration.</p>
+<p>The trick: draw the shape twice — once with fill (no hatch), then again with hatch (no fill):</p>
+<pre><code>// Watercolor layer
+brush.noStroke()
+brush.fill("#1a5c4c", 80)
+brush.fillBleed(0.15)
+brush.rect(50, 50, 200, 200)
+
+// Hatch layer
+brush.noFill()
+brush.hatchStyle("HB", "#222", 0.6)
+brush.hatch(6, 30, { rand: 0.05 })
+brush.rect(50, 50, 200, 200)
+brush.noHatch()</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a composition of 3–4 shapes where each has a watercolor fill layer and a hatching layer on top. Use different fill colors and hatch angles for each shape.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n  brush.fillBleed(0.15)\n  brush.fillTexture(0.4, 0.3)\n\n  // Shape 1: circle\n  brush.fill("#1a5c4c", 80)\n  brush.circle(120, 150, 110, 0.3)\n  brush.noFill()\n  brush.hatchStyle("HB", "#222", 0.5)\n  brush.hatch(6, 30, { rand: 0.05 })\n  brush.circle(120, 150, 110, 0.1)\n  brush.noHatch()\n\n  // Shape 2: rectangle\n  brush.fill("#8b2e3b", 75)\n  brush.rect(200, 80, 150, 120)\n  brush.noFill()\n  brush.hatchStyle("rotring", "#444", 0.6)\n  brush.hatch(5, 120, { rand: 0.03 })\n  brush.rect(200, 80, 150, 120)\n  brush.noHatch()\n\n  // Shape 3: polygon\n  let pts = [[80, 280], [220, 260], [280, 370], [120, 370]]\n  brush.fill("#2c4a7c", 70)\n  brush.polygon(pts)\n  brush.noFill()\n  brush.hatchStyle("2B", "#333", 0.5)\n  brush.hatch(7, 75, { rand: 0.06 })\n  brush.polygon(pts)\n  brush.noHatch()\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.noStroke()\n  brush.fillBleed(0.15)\n  brush.fillTexture(0.4, 0.3)\n\n  // Layer fill + hatch on multiple shapes\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+// ┌─────────────────────────────────────────────────────────┐
+// │  MODULE 11 · Vector Fields                              │
+// └─────────────────────────────────────────────────────────┘
+
+{
+  module: "Module 11 · Vector Fields",
+  title: "What are Vector Fields?",
+  body: `<p>A <strong>vector field</strong> is an invisible grid of direction arrows that influence how brush strokes curve and flow. Think of it like wind patterns — strokes follow the "current."</p>
+<p>When a field is active, <code>brush.flowLine()</code> and shape outlines bend according to it. Without a field, strokes are straight.</p>
+<p>Activate a field:</p>
+<pre><code>brush.field("waves")   // turn on
+// ... draw stuff ...
+brush.noField()        // turn off</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Activate the <code>"waves"</code> field, then draw several straight lines with <code>brush.line()</code> across the canvas. Notice how the field doesn't affect <code>brush.line()</code> — it only affects <code>brush.flowLine()</code> and shape outlines.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#1a1a1e")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.field("waves")\n  brush.set("charcoal", "#e8d5b7", 1)\n\n  // Regular lines - NOT affected by field\n  for (let i = 0; i < 8; i++) {\n    brush.line(40, 40 + i * 45, 360, 40 + i * 45)\n  }\n\n  brush.noField()\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#1a1a1e\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Activate a field, draw some lines\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 11 · Vector Fields",
+  title: "Built-in Fields",
+  body: `<p>p5.brush includes several built-in fields:</p>
+<ul style="margin-left:20px;margin-top:8px;margin-bottom:8px;">
+<li><code>"hand"</code> — subtle wobble, like drawing by hand</li>
+<li><code>"curved"</code> — gentle curving flows</li>
+<li><code>"zigzag"</code> — angular, jagged paths</li>
+<li><code>"waves"</code> — smooth wave patterns</li>
+<li><code>"seabed"</code> — organic, underwater feel</li>
+<li><code>"spiral"</code> — spiraling outward from center</li>
+<li><code>"columns"</code> — vertical flowing columns</li>
+</ul>
+<p>You can also use <code>brush.wiggle(intensity)</code> as a shorthand for the <code>"hand"</code> field with a given wobble strength (1–10).</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Try three different fields: <code>"curved"</code>, <code>"zigzag"</code>, and <code>"seabed"</code>. For each, draw 10–15 <code>brush.flowLine()</code> strokes. Use <code>brush.noField()</code> between switches.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(1.5)\n  angleMode(DEGREES)\n  background("#1a1a1e")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(42)\n\n  // Curved — left third\n  brush.field("curved")\n  brush.set("HB", "#e8d5b7", 0.8)\n  for (let i = 0; i < 12; i++) {\n    brush.flowLine(random(10, 120), random(height), random(60, 140), random(360))\n  }\n  brush.noField()\n\n  // Zigzag — middle third\n  brush.field("zigzag")\n  brush.set("pen", "#c9a96e", 0.7)\n  for (let i = 0; i < 12; i++) {\n    brush.flowLine(random(140, 260), random(height), random(60, 140), random(360))\n  }\n  brush.noField()\n\n  // Seabed — right third\n  brush.field("seabed")\n  brush.set("charcoal", "#d4a574", 0.8)\n  for (let i = 0; i < 12; i++) {\n    brush.flowLine(random(280, 390), random(height), random(60, 140), random(360))\n  }\n  brush.noField()\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(1.5)\n  angleMode(DEGREES)\n  background(\"#1a1a1e\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(42)\n\n  // Try \"curved\", \"zigzag\", and \"seabed\" fields\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 11 · Vector Fields",
+  title: "Flow Lines",
+  body: `<p><code>brush.flowLine(x, y, length, direction)</code> draws a line that starts at <code>(x, y)</code>, heading in <code>direction</code> degrees, for <code>length</code> pixels — but the line <strong>curves</strong> according to the active vector field.</p>
+<pre><code>brush.field("waves")
+brush.set("charcoal", "#e8d5b7", 1)
+brush.flowLine(50, 200, 300, 0)  // starts heading right</code></pre>
+<p>This is the primary way to use vector fields — scatter many flow lines across the canvas and watch patterns emerge.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a flow field composition: activate a field, then scatter 80+ flow lines across the entire canvas with random positions, lengths, and directions. Use 2–3 different brushes and warm colors on a dark background.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(1.5)\n  angleMode(DEGREES)\n  background("#1a1a1e")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(42)\n\n  brush.field("waves")\n\n  let brushes = ["charcoal", "HB", "2B"]\n  let colors = ["#e8d5b7", "#c9a96e", "#d4a574", "#f0e6d2"]\n\n  for (let i = 0; i < 100; i++) {\n    brush.set(random(brushes), random(colors), random(0.4, 1.2))\n    brush.flowLine(\n      random(width),\n      random(height),\n      random(50, 180),\n      random(360)\n    )\n  }\n\n  brush.noField()\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(1.5)\n  angleMode(DEGREES)\n  background(\"#1a1a1e\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(42)\n\n  // Activate a field and scatter many flow lines\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 11 · Vector Fields",
+  title: "Fields + Shapes",
+  body: `<p>Vector fields also affect <strong>shape outlines</strong>. When you draw a <code>brush.circle()</code> or <code>brush.rect()</code> with stroke enabled and a field active, the outline wobbles and flows along the field.</p>
+<p>This creates beautifully organic shapes that feel hand-drawn rather than geometrically precise.</p>
+<pre><code>brush.field("curved")
+brush.set("pen", "#333", 1)
+brush.noFill()
+brush.circle(200, 200, 100, 0.2)</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Activate a field and draw several stroked shapes (circles and rectangles) with <code>brush.noFill()</code>. See how the outlines bend with the field. Try different fields to see the effect.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.field("curved")\n  brush.noFill()\n\n  brush.set("pen", "#2d3436", 1)\n  brush.circle(130, 150, 90, 0.2)\n  brush.circle(280, 160, 70, 0.15)\n\n  brush.set("2B", "#8b2e3b", 1)\n  brush.rect(80, 240, 120, 100)\n  brush.rect(230, 230, 140, 120)\n\n  brush.noField()\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Activate a field and draw stroked shapes\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 11 · Vector Fields",
+  title: "Custom Fields",
+  body: `<p><code>brush.addField(name, fn, options)</code> creates your own field. The function receives a time value <code>t</code> and a 2D angle grid to fill:</p>
+<pre><code>brush.addField("diagonal", (t, field) => {
+  for (let col = 0; col < field.length; col++)
+    for (let row = 0; row < field[0].length; row++)
+      field[col][row] = 45 + t * 10
+  return field
+})</code></pre>
+<p>By default, the grid values are in <strong>degrees</strong>. The field represents direction angles at each grid cell.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a custom field called <code>"radial"</code> where each grid cell's angle points away from the center. Then scatter flow lines to see the radial burst effect. Hint: use <code>atan2()</code> with <code>angleMode</code> option.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(1.5)\n  angleMode(DEGREES)\n  background("#1a1a1e")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(42)\n\n  brush.addField("radial", (t, field) => {\n    let cx = field.length / 2\n    let cy = field[0].length / 2\n    for (let col = 0; col < field.length; col++) {\n      for (let row = 0; row < field[0].length; row++) {\n        let angle = Math.atan2(row - cy, col - cx) * 180 / Math.PI\n        field[col][row] = angle\n      }\n    }\n    return field\n  })\n\n  brush.field("radial")\n\n  let colors = ["#e8d5b7", "#c9a96e", "#d4a574", "#f0e6d2"]\n  for (let i = 0; i < 80; i++) {\n    brush.set(random(["HB", "charcoal"]), random(colors), random(0.5, 1.2))\n    brush.flowLine(\n      random(100, 300),\n      random(100, 300),\n      random(40, 120),\n      random(360)\n    )\n  }\n\n  brush.noField()\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(1.5)\n  angleMode(DEGREES)\n  background(\"#1a1a1e\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(42)\n\n  // Create a custom \"radial\" field\n\n  // Activate it and draw flow lines\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+// ┌─────────────────────────────────────────────────────────┐
+// │  MODULE 12 · Advanced Brush Techniques                  │
+// └─────────────────────────────────────────────────────────┘
+
+{
+  module: "Module 12 · Advanced Brush Techniques",
+  title: "Custom Brushes",
+  body: `<p><code>brush.add(name, params)</code> lets you create your own brush. Key parameters:</p>
+<pre><code>brush.add("myBrush", {
+  type: "default",    // "default","spray","marker","custom","image"
+  weight: 5,          // base thickness
+  scatter: 0.1,       // sideways spread
+  opacity: 30,        // mark opacity 0–255
+  spacing: 0.6,       // stamp gap (1 = no overlap)
+  pressure: [0.5, 1.5, 0.5]  // start, mid, end
+})</code></pre>
+<p><code>type: "default"</code> also accepts <code>sharpness</code> (edge softness 0–1) and <code>grain</code> (texture density). <code>type: "spray"</code> creates a spray-paint effect with scattered dots.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create two custom brushes: one <code>"default"</code> type with high scatter and low opacity for a misty effect, and one <code>"spray"</code> type. Draw lines with each to compare them.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n\n  brush.add("mist", {\n    type: "default",\n    weight: 15,\n    scatter: 0.8,\n    opacity: 15,\n    spacing: 0.3,\n    sharpness: 0.2,\n    pressure: [0.3, 1, 0.3]\n  })\n\n  brush.add("dots", {\n    type: "spray",\n    weight: 20,\n    scatter: 3,\n    opacity: 40,\n    spacing: 0.5,\n    pressure: [0.5, 1.2, 0.5]\n  })\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.set("mist", "#2c4a7c", 1)\n  brush.line(60, 140, 340, 140)\n  brush.line(60, 180, 340, 180)\n\n  brush.set("dots", "#8b2e3b", 1)\n  brush.line(60, 270, 340, 270)\n  brush.line(60, 310, 340, 310)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n\n  // Define custom brushes here with brush.add()\n\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Draw with your custom brushes\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 12 · Advanced Brush Techniques",
+  title: "Custom Tips",
+  body: `<p>With <code>type: "custom"</code>, you provide a <code>tip</code> function that draws the stamp shape:</p>
+<pre><code>brush.add("diamond", {
+  type: "custom",
+  weight: 5,
+  scatter: 0.08,
+  opacity: 23,
+  spacing: 0.6,
+  pressure: [0.5, 1.5, 0.5],
+  tip: (_m) => {
+    _m.rotate(45)
+    _m.rect(-1.5, -1.5, 3, 3)
+  },
+  rotate: "natural",
+  markerTip: false
+})</code></pre>
+<p>The <code>_m</code> object is a mini drawing context. Draw at the origin (0,0) — the library handles positioning. <code>rotate</code> can be <code>"none"</code>, <code>"natural"</code> (follows stroke direction), or <code>"random"</code>.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a custom brush with a star-shaped or cross-shaped tip. Draw several lines with it to see how the custom stamp looks when repeated along a stroke.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n\n  brush.add("cross", {\n    type: "custom",\n    weight: 6,\n    scatter: 0.15,\n    opacity: 35,\n    spacing: 0.8,\n    pressure: [0.4, 1.2, 0.4],\n    tip: (_m) => {\n      _m.rect(-2, -0.5, 4, 1)\n      _m.rect(-0.5, -2, 1, 4)\n    },\n    rotate: "natural",\n    markerTip: false\n  })\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.set("cross", "#2c4a7c", 1)\n  brush.line(60, 100, 340, 150)\n\n  brush.stroke("#8b2e3b")\n  brush.line(60, 200, 340, 250)\n\n  brush.stroke("#1a5c4c")\n  brush.spline([\n    [60, 300], [150, 350], [250, 280], [340, 340]\n  ], 0.5)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n\n  // Create a custom brush with a tip function\n\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Draw with your custom-tip brush\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 12 · Advanced Brush Techniques",
+  title: "Manual Strokes",
+  body: `<p>For precise control over stroke paths, use manual stroke building:</p>
+<pre><code>brush.beginStroke("curve", x, y)  // or "segments"
+brush.move(angle, length, pressure)
+brush.move(angle, length, pressure)
+brush.endStroke(angle, pressure)</code></pre>
+<p><code>"curve"</code> smooths corners; <code>"segments"</code> keeps them sharp. Angles follow the current <code>angleMode()</code>. Pressure controls thickness at each point.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Use <code>brush.beginStroke()</code> / <code>brush.move()</code> / <code>brush.endStroke()</code> to draw a zigzag path. Use <code>"segments"</code> mode so the corners are sharp. Vary the pressure to create thick and thin sections.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.set("2B", "#2d3436", 1.5)\n\n  brush.beginStroke("segments", 50, 200)\n  brush.move(30, 80, 0.5)\n  brush.move(-30, 80, 1.5)\n  brush.move(30, 80, 0.5)\n  brush.move(-30, 80, 1.5)\n  brush.endStroke(-30, 0.3)\n\n  brush.set("pen", "#c0392b", 1)\n\n  brush.beginStroke("curve", 50, 300)\n  brush.move(20, 60, 0.4)\n  brush.move(-20, 60, 1.2)\n  brush.move(20, 60, 0.4)\n  brush.move(-20, 60, 1.2)\n  brush.move(20, 60, 0.4)\n  brush.endStroke(0, 0.3)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  brush.set(\"2B\", \"#2d3436\", 1.5)\n\n  // Build a manual stroke with beginStroke/move/endStroke\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 12 · Advanced Brush Techniques",
+  title: "The Plot & Polygon Classes",
+  body: `<p>For programmatic path building, use <code>brush.Plot</code> and <code>brush.Polygon</code>:</p>
+<pre><code>// Plot: build a reusable stroke path
+let plot = new brush.Plot("curve")
+plot.addSegment(0, 100, 1)
+plot.addSegment(90, 50, 0.5)
+plot.endPlot(90, 0.3)
+plot.draw(100, 100)  // draws at position</code></pre>
+<pre><code>// Polygon: direct shape manipulation
+let poly = new brush.Polygon([[50,50],[150,50],[100,150]])
+poly.fill("#1a5c4c", 80, 0.2, 0.4)
+poly.hatch(6, 45)
+poly.draw("pen", "#333", 1)</code></pre>
+<p>Plots can be reused — draw the same path in multiple places. Polygons give you direct control over fill, hatch, and stroke.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a <code>brush.Plot</code> that makes an angular shape, and use <code>plot.draw()</code> to stamp it at 3 different positions. Then create a <code>brush.Polygon</code> triangle and use its <code>.fill()</code> and <code>.draw()</code> methods.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Reusable Plot\n  brush.set("pen", "#2d3436", 1)\n  let plot = new brush.Plot("curve")\n  plot.addSegment(0, 60, 1)\n  plot.addSegment(120, 60, 0.8)\n  plot.addSegment(240, 60, 0.6)\n  plot.endPlot(0, 0.3)\n\n  plot.draw(80, 120)\n  plot.draw(200, 100)\n  plot.draw(300, 150)\n\n  // Polygon with fill and stroke\n  let poly = new brush.Polygon([\n    [100, 250], [250, 230], [300, 360], [80, 350]\n  ])\n  poly.fill("#2c4a7c", 70, 0.2, 0.4)\n  poly.draw("rotring", "#333", 0.8)\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n\n  // Create and reuse a Plot\n\n  // Create and render a Polygon\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+// ┌─────────────────────────────────────────────────────────┐
+// │  MODULE 13 · Controlled Chaos with p5.brush             │
+// └─────────────────────────────────────────────────────────┘
+
+{
+  module: "Module 13 · Controlled Chaos with p5.brush",
+  title: "Seeding Everything",
+  body: `<p>In the Studio, the <code>SEED</code> placeholder gets replaced with a number at runtime. Seeds go at the top of <code>draw()</code> — not in <code>setup()</code> — because <code>createCanvas()</code> triggers brush initialization which consumes random state:</p>
+<pre><code>function draw() {
+  translate(-width/2, -height/2)
+  noLoop()
+  randomSeed(SEED)
+  noiseSeed(SEED)
+  // all drawing below
+}</code></pre>
+<p>The Studio also overrides <code>Math.random</code> with a seeded PRNG so even internal library randomness (brush textures, fill bleed) is deterministic.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Set up a seeded brush sketch: use <code>randomSeed(SEED)</code> and <code>noiseSeed(SEED)</code> at the top of <code>draw()</code>. Draw 10 brush lines with random positions and a random brush choice from <code>["HB", "2B", "charcoal"]</code>.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(SEED)\n  noiseSeed(SEED)\n\n  let brushes = ["HB", "2B", "charcoal"]\n  let colors = ["#2d3436", "#636e72", "#b2bec3"]\n\n  for (let i = 0; i < 10; i++) {\n    brush.set(random(brushes), random(colors), random(0.5, 1.5))\n    brush.line(\n      random(40, 360), random(40, 360),\n      random(40, 360), random(40, 360)\n    )\n  }\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(SEED)\n  noiseSeed(SEED)\n\n  // Draw seeded random brush lines\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 13 · Controlled Chaos with p5.brush",
+  title: "Randomizing Composition",
+  body: `<p>Every number that affects how the piece looks should come from a <code>random()</code> range. The rules:</p>
+<pre><code>// Counts — never hardcode
+let count = floor(random(5, 14))
+
+// Positions — spread across canvas
+let x = random(60, width - 60)
+let y = random(60, height - 60)
+
+// Sizes — meaningful range
+let radius = random(40, 130)</code></pre>
+<p>The seed picks the specific outcome from your ranges. Wider ranges = more variety between seeds. Tighter ranges = more consistency.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a seeded composition with randomized counts, positions, and sizes. Draw a random number (4–10) of watercolor circles at random positions with random radii. Every value should come from <code>random()</code>.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#fffceb")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(SEED)\n  noiseSeed(SEED)\n\n  brush.noStroke()\n  brush.fillBleed(0.2)\n  brush.fillTexture(0.5, 0.3)\n\n  let palette = ["#1a5c4c", "#8b2e3b", "#2c4a7c", "#6b4c8a", "#b85c38"]\n  let count = floor(random(4, 11))\n\n  for (let i = 0; i < count; i++) {\n    brush.fill(random(palette), random(60, 120))\n    brush.circle(\n      random(80, width - 80),\n      random(80, height - 80),\n      random(40, 130),\n      random(0.15, 0.4)\n    )\n  }\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#fffceb\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(SEED)\n  noiseSeed(SEED)\n\n  brush.noStroke()\n  brush.fillBleed(0.2)\n  brush.fillTexture(0.5, 0.3)\n\n  let palette = [\"#1a5c4c\", \"#8b2e3b\", \"#2c4a7c\", \"#6b4c8a\", \"#b85c38\"]\n\n  // Random count, positions, sizes, colors\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 13 · Controlled Chaos with p5.brush",
+  title: "Randomizing Style",
+  body: `<p>Beyond composition, randomize <strong>style parameters</strong> too:</p>
+<pre><code>// Palette pool — seed picks one
+let palettes = [
+  ["#e8d5b7", "#c9a96e", "#8b7355"],
+  ["#a8d8ea", "#c9b1ff", "#f0e6d2"],
+  ["#f4845f", "#f25c54", "#f7b267"]
+]
+let colors = random(palettes)
+
+// Brush pool
+let b = random(["HB", "2B", "pen", "charcoal"])
+
+// Style params
+brush.fillBleed(random(0.1, 0.3), random(["in", "out"]))
+brush.fillTexture(random(0.3, 0.7), random(0.2, 0.5))</code></pre>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Create a sketch with multiple palette options. Use <code>random(palettes)</code> to pick a palette, then draw shapes using that palette. Also randomize the brush type, bleed amount, and texture for each shape.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#f8f4e8")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(SEED)\n  noiseSeed(SEED)\n\n  let palettes = [\n    ["#264653", "#2a9d8f", "#e9c46a", "#f4a261", "#e76f51"],\n    ["#606c38", "#283618", "#fefae0", "#dda15e", "#bc6c25"],\n    ["#0d1b2a", "#1b263b", "#415a77", "#778da9", "#e0e1dd"]\n  ]\n  let palette = random(palettes)\n  let count = floor(random(5, 12))\n\n  // Watercolor shapes\n  brush.noStroke()\n  for (let i = 0; i < count; i++) {\n    brush.fill(random(palette), random(50, 110))\n    brush.fillBleed(random(0.1, 0.3), random(["in", "out"]))\n    brush.fillTexture(random(0.3, 0.7), random(0.2, 0.5))\n    brush.circle(\n      random(60, width - 60),\n      random(60, height - 60),\n      random(40, 120),\n      random(0.15, 0.35)\n    )\n  }\n\n  // Accent strokes\n  let brushes = ["HB", "2B", "pen", "charcoal"]\n  for (let i = 0; i < floor(random(4, 10)); i++) {\n    brush.set(random(brushes), random(palette), random(0.4, 1.2))\n    brush.line(\n      random(40, width - 40), random(40, height - 40),\n      random(40, width - 40), random(40, height - 40)\n    )\n  }\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#f8f4e8\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(SEED)\n  noiseSeed(SEED)\n\n  let palettes = [\n    [\"#264653\", \"#2a9d8f\", \"#e9c46a\", \"#f4a261\", \"#e76f51\"],\n    [\"#606c38\", \"#283618\", \"#fefae0\", \"#dda15e\", \"#bc6c25\"],\n    [\"#0d1b2a\", \"#1b263b\", \"#415a77\", \"#778da9\", \"#e0e1dd\"]\n  ]\n\n  // Pick palette, randomize everything\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 13 · Controlled Chaos with p5.brush",
+  title: "Range Design",
+  body: `<p>The <strong>ranges</strong> you choose define the character of your generative system:</p>
+<ul style="margin-left:20px;margin-top:8px;margin-bottom:8px;">
+<li><strong>Tight ranges</strong> <code>random(85, 95)</code> — subtle variation, similar across seeds</li>
+<li><strong>Wide ranges</strong> <code>random(20, 200)</code> — dramatic differences per seed</li>
+<li><strong>Mix both</strong> — tight for wobble/jitter, wide for counts and positions</li>
+</ul>
+<p>Good generative art usually has tight ranges for "feel" parameters (bleed, texture, weight) and wider ranges for structural parameters (count, position, size).</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Design a sketch that demonstrates range contrasts. Use tight ranges for bleed (0.12–0.18) and texture (0.4–0.6), but wide ranges for count (3–15), position (full canvas), and size (30–150). Run multiple seeds to verify each produces a different but coherent composition.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(400, 400, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#f5f0e1")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(SEED)\n  noiseSeed(SEED)\n\n  let palette = ["#264653", "#2a9d8f", "#e9c46a", "#f4a261", "#e76f51"]\n\n  // Tight feel ranges\n  brush.fillBleed(random(0.12, 0.18))\n  brush.fillTexture(random(0.4, 0.6), random(0.3, 0.45))\n  brush.noStroke()\n\n  // Wide structural ranges\n  let count = floor(random(3, 16))\n\n  for (let i = 0; i < count; i++) {\n    brush.fill(random(palette), random(55, 100))\n    if (random() > 0.4) {\n      brush.circle(\n        random(50, width - 50),\n        random(50, height - 50),\n        random(30, 150),\n        random(0.15, 0.35)\n      )\n    } else {\n      let w = random(30, 150)\n      let h = random(30, 150)\n      brush.rect(\n        random(30, width - 30 - w),\n        random(30, height - 30 - h),\n        w, h\n      )\n    }\n  }\n\n  // Tight-range accent lines\n  let lineCount = floor(random(3, 8))\n  for (let i = 0; i < lineCount; i++) {\n    brush.set(\n      random(["HB", "2B"]),\n      random(palette),\n      random(0.6, 0.9)\n    )\n    brush.line(\n      random(40, width - 40), random(40, height - 40),\n      random(40, width - 40), random(40, height - 40)\n    )\n  }\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#f5f0e1\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(SEED)\n  noiseSeed(SEED)\n\n  let palette = [\"#264653\", \"#2a9d8f\", \"#e9c46a\", \"#f4a261\", \"#e76f51\"]\n\n  // Use tight ranges for feel, wide ranges for structure\n\n}",
+  canvasWidth: 400,
+  canvasHeight: 400,
+  useBrush: true
+},
+
+{
+  module: "Module 13 · Controlled Chaos with p5.brush",
+  title: "Capstone: Generative Art Piece",
+  body: `<p>Time to put <strong>everything together</strong>. Build a full generative art piece that uses:</p>
+<ul style="margin-left:20px;margin-top:8px;margin-bottom:8px;">
+<li>Seeded randomness (<code>randomSeed(SEED)</code>, <code>noiseSeed(SEED)</code>)</li>
+<li>Multiple layers (washes → shapes → hatching → accents)</li>
+<li>Watercolor fills with bleed and texture</li>
+<li>Hatching on at least one shape</li>
+<li>A vector field for flow lines or organic outlines</li>
+<li>Multiple brush types</li>
+<li>A palette pool (seed picks which palette)</li>
+<li>Randomized counts, positions, sizes, and style parameters</li>
+</ul>
+<p>This is your capstone — make it personal. Choose a mood, pick your ranges carefully, and create something that produces beautiful, unique compositions on every seed.</p>
+<div class="task-box"><div class="task-box-label">✦ Task</div><p>Build a complete generative artwork using all the techniques from this course. Organize it with helper functions. Every seed should produce a different but coherent composition.</p></div>
+<div class="hint-toggle" onclick="toggleHint(this)">▸ Show hint</div>
+<div class="hint-content">async function setup() {\n  createCanvas(600, 600, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background("#f8f4e8")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(SEED)\n  noiseSeed(SEED)\n\n  let palettes = [\n    ["#264653", "#2a9d8f", "#e9c46a", "#f4a261", "#e76f51"],\n    ["#606c38", "#283618", "#fefae0", "#dda15e", "#bc6c25"],\n    ["#003049", "#d62828", "#f77f00", "#fcbf49", "#eae2b7"]\n  ]\n  let palette = random(palettes)\n\n  drawWashes(palette)\n  drawHatchedShapes(palette)\n  drawFlowField(palette)\n  drawAccents(palette)\n}\n\nfunction drawWashes(palette) {\n  brush.noStroke()\n  brush.fillBleed(random(0.15, 0.25), "out")\n  brush.fillTexture(random(0.4, 0.6), random(0.3, 0.5))\n\n  let count = floor(random(3, 7))\n  for (let i = 0; i < count; i++) {\n    brush.fill(random(palette), random(40, 70))\n    brush.circle(\n      random(80, width - 80),\n      random(80, height - 80),\n      random(80, 200),\n      random(0.2, 0.4)\n    )\n  }\n}\n\nfunction drawHatchedShapes(palette) {\n  brush.noFill()\n  brush.noStroke()\n  let count = floor(random(2, 5))\n\n  for (let i = 0; i < count; i++) {\n    brush.hatchStyle(random(["HB", "rotring"]), random(palette), random(0.4, 0.8))\n    brush.hatch(random(4, 9), random(360), { rand: random(0.03, 0.1) })\n    brush.circle(\n      random(80, width - 80),\n      random(80, height - 80),\n      random(40, 100),\n      0.1\n    )\n    brush.noHatch()\n  }\n}\n\nfunction drawFlowField(palette) {\n  let fields = ["curved", "waves", "seabed"]\n  brush.field(random(fields))\n\n  let brushes = ["charcoal", "HB", "2B", "pen"]\n  let count = floor(random(15, 40))\n\n  for (let i = 0; i < count; i++) {\n    brush.set(random(brushes), random(palette), random(0.3, 1))\n    brush.flowLine(\n      random(40, width - 40),\n      random(40, height - 40),\n      random(30, 120),\n      random(360)\n    )\n  }\n  brush.noField()\n}\n\nfunction drawAccents(palette) {\n  brush.set("pen", random(palette), random(0.5, 0.9))\n  let count = floor(random(5, 12))\n  for (let i = 0; i < count; i++) {\n    let x = random(60, width - 60)\n    let y = random(60, height - 60)\n    brush.line(x, y, x + random(-60, 60), y + random(-60, 60))\n  }\n}</div>`,
+  starterCode: "async function setup() {\n  createCanvas(W, H, WEBGL)\n  brush.scaleBrushes(2)\n  angleMode(DEGREES)\n  background(\"#f8f4e8\")\n}\n\nfunction draw() {\n  translate(-width/2, -height/2)\n  noLoop()\n  randomSeed(SEED)\n  noiseSeed(SEED)\n\n  // Build your generative masterpiece!\n  // Layers: washes → shapes → hatching → field lines → accents\n\n}",
+  canvasWidth: 600,
+  canvasHeight: 600,
+  useBrush: true
+}
+];
+
+const editor = document.getElementById('codeEditor');
+const lineNumbers = document.getElementById('lineNumbers');
+let currentLesson = 0, errorCount = 0, isRunning = false;
+
+function loadLesson(index) {
+  currentLesson = index;
+  const lesson = CURRICULUM[index];
+  document.getElementById('lessonModule').textContent = lesson.module;
+  document.getElementById('lessonTitle').textContent = lesson.title;
+  document.getElementById('lessonBody').innerHTML = lesson.body;
+  editor.value = lesson.starterCode;
+  updateLineNumbers();
+  document.getElementById('prevBtn').disabled = index === 0;
+  document.getElementById('nextBtn').disabled = index === CURRICULUM.length - 1;
+  document.getElementById('progressLabel').textContent = (index + 1) + ' / ' + CURRICULUM.length;
+  document.getElementById('progressFill').style.width = ((index + 1) / CURRICULUM.length * 100) + '%';
+  var dots = document.getElementById('stepDots');
+  dots.innerHTML = '';
+  var currentMod = lesson.module;
+  CURRICULUM.forEach(function(l, i) {
+    if (l.module !== currentMod) return;
+    var dot = document.createElement('div');
+    dot.className = 'step-dot' + (i < index ? ' completed' : '') + (i === index ? ' active' : '');
+    dot.onclick = function() { loadLesson(i); };
+    dots.appendChild(dot);
+  });
+  stopSketch();
+  document.getElementById('lessonBody').scrollTop = 0;
+  buildNav();
+}
+
+function nextLesson() { if (currentLesson < CURRICULUM.length - 1) loadLesson(currentLesson + 1); }
+function prevLesson() { if (currentLesson > 0) loadLesson(currentLesson - 1); }
+function resetCode() { editor.value = CURRICULUM[currentLesson].starterCode; updateLineNumbers(); }
+
+function updateLineNumbers() {
+  var lines = editor.value.split('\n').length;
+  var html = '';
+  for (var i = 1; i <= lines; i++) html += '<div>' + i + '</div>';
+  lineNumbers.innerHTML = html;
+}
+
+editor.addEventListener('input', updateLineNumbers);
+editor.addEventListener('scroll', function() { lineNumbers.style.transform = 'translateY(-' + editor.scrollTop + 'px)'; });
+editor.addEventListener('keydown', function(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    var s = editor.selectionStart, end = editor.selectionEnd;
+    editor.value = editor.value.substring(0, s) + '  ' + editor.value.substring(end);
+    editor.selectionStart = editor.selectionEnd = s + 2;
+    updateLineNumbers();
+  }
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); runSketch(); }
+});
+
+function runSketch() {
+  var lesson = CURRICULUM[currentLesson];
+  var code = editor.value;
+  var w = lesson.canvasWidth || 400;
+  var h = lesson.canvasHeight || 400;
+  clearConsole();
+  var frame = document.getElementById('previewFrame');
+  var canvasFrame = document.getElementById('canvasFrame');
+  frame.style.width = w + 'px';
+  frame.style.height = h + 'px';
+  canvasFrame.style.display = 'block';
+  document.getElementById('emptyPreview').style.display = 'none';
+  var brushScript = lesson.useBrush ? '<script src="https://cdn.jsdelivr.net/npm/p5.brush"><\/script>' : '';
+  var injected = 'var W=' + w + ',H=' + h + ',SEED=Math.floor(Math.random()*99999);\n';
+  var html = '<!DOCTYPE html><html><head><style>*{margin:0;padding:0}body{overflow:hidden}canvas{display:block}</style><script src="https://cdn.jsdelivr.net/npm/p5@2.1.1/lib/p5.min.js"><\/script>' + brushScript + '</head><body><script>window.onerror=function(msg,url,line){parent.postMessage({type:"error",message:msg,line:line},"*");return true};window.addEventListener("unhandledrejection",function(e){parent.postMessage({type:"error",message:e.reason&&e.reason.message||String(e.reason)},"*")});var _log=console.log,_warn=console.warn,_err=console.error;console.log=function(){_log.apply(console,arguments);parent.postMessage({type:"log",message:Array.from(arguments).join(" ")},"*")};console.warn=function(){_warn.apply(console,arguments);parent.postMessage({type:"warn",message:Array.from(arguments).join(" ")},"*")};console.error=function(){_err.apply(console,arguments);parent.postMessage({type:"error",message:Array.from(arguments).join(" ")},"*")};<\/script><script>' + injected + code + '<\/script></body></html>';
+  frame.srcdoc = html;
+  isRunning = true;
+  document.getElementById('runBtn').style.display = 'none';
+  document.getElementById('stopBtn').style.display = 'flex';
+}
+
+function stopSketch() {
+  document.getElementById('previewFrame').srcdoc = '';
+  document.getElementById('canvasFrame').style.display = 'none';
+  document.getElementById('emptyPreview').style.display = 'block';
+  isRunning = false;
+  document.getElementById('runBtn').style.display = 'flex';
+  document.getElementById('stopBtn').style.display = 'none';
+}
+
+window.addEventListener('message', function(e) {
+  if (e.data && e.data.type) {
+    appendConsole(e.data.type, e.data.message);
+    if (e.data.type === 'error') {
+      errorCount++;
+      document.getElementById('consoleBadge').textContent = errorCount;
+      document.getElementById('consoleBadge').style.display = 'inline';
+      document.getElementById('consolePanel').classList.add('open');
+    }
+  }
+});
+
+function appendConsole(type, msg) {
+  var body = document.getElementById('consoleBody');
+  var div = document.createElement('div');
+  div.className = type;
+  div.textContent = (type === 'error' ? '✕ ' : type === 'warn' ? '⚠ ' : '› ') + msg;
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+}
+
+function clearConsole() {
+  document.getElementById('consoleBody').innerHTML = '';
+  errorCount = 0;
+  document.getElementById('consoleBadge').style.display = 'none';
+  document.getElementById('consolePanel').classList.remove('open');
+}
+
+function toggleConsole() { document.getElementById('consolePanel').classList.toggle('open'); }
+function toggleHint(el) {
+  var content = el.nextElementSibling;
+  content.classList.toggle('open');
+  el.textContent = content.classList.contains('open') ? '▾ Hide hint' : '▸ Show hint';
+}
+
+var resizeHandle = document.getElementById('resizeHandle');
+var lessonPanel = document.getElementById('lessonPanel');
+var isResizing = false;
+resizeHandle.addEventListener('mousedown', function() {
+  isResizing = true; resizeHandle.classList.add('active');
+  document.body.style.cursor = 'col-resize'; document.body.style.userSelect = 'none';
+});
+document.addEventListener('mousemove', function(e) {
+  if (!isResizing) return;
+  lessonPanel.style.width = Math.max(240, Math.min(e.clientX, window.innerWidth - 600)) + 'px';
+});
+document.addEventListener('mouseup', function() {
+  isResizing = false; resizeHandle.classList.remove('active');
+  document.body.style.cursor = ''; document.body.style.userSelect = '';
+});
+
+function toggleNav() {
+  document.getElementById('navDrawer').classList.toggle('open');
+  document.getElementById('navOverlay').classList.toggle('open');
+  document.getElementById('hamburger').classList.toggle('open');
+}
+
+function buildNav() {
+  var drawer = document.getElementById('navDrawer');
+  var html = '';
+  var currentMod = CURRICULUM[currentLesson].module;
+  var modules = [];
+  var modMap = {};
+  CURRICULUM.forEach(function(lesson, i) {
+    if (!modMap[lesson.module]) {
+      modMap[lesson.module] = { name: lesson.module, lessons: [] };
+      modules.push(modMap[lesson.module]);
+    }
+    modMap[lesson.module].lessons.push({ title: lesson.title, index: i });
+  });
+  modules.forEach(function(mod) {
+    var total = mod.lessons.length;
+    var done = mod.lessons.filter(function(l) { return l.index < currentLesson; }).length;
+    var isOpen = mod.name === currentMod;
+    html += '<div class="nav-module-header' + (isOpen ? ' open' : '') + '" onclick="toggleModule(this)">';
+    html += '<div class="nav-module-name">' + mod.name + '</div>';
+    html += '<div class="nav-module-meta"><span>' + done + ' / ' + total + '</span><span class="nav-module-arrow">&#9658;</span></div>';
+    html += '</div>';
+    html += '<div class="nav-module-lessons' + (isOpen ? ' open' : '') + '">';
+    mod.lessons.forEach(function(item) {
+      var cls = 'nav-item';
+      if (item.index === currentLesson) cls += ' active';
+      else if (item.index < currentLesson) cls += ' completed';
+      html += '<div class="' + cls + '" onclick="loadLesson(' + item.index + ');toggleNav()"><div class="nav-dot"></div>' + item.title + '</div>';
+    });
+    html += '</div>';
+  });
+  drawer.innerHTML = html;
+}
+
+function toggleModule(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+
+loadLesson(0);
+</script>
+</body>
+</html>
